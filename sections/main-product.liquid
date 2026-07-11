@@ -1,5 +1,6 @@
 
 {{ 'section-main-product.css' | asset_url | stylesheet_tag }}
+{{ 'component-variant-picker.css' | asset_url | stylesheet_tag }}
 
 <script src="{{ 'product-gallery.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'variant-picker.js' | asset_url }}" defer="defer"></script>
@@ -131,7 +132,135 @@
         { "type": "text", "id": "label", "default": "Read more +", "label": "Button label" }
       ]
     },
-    { "type": "variant_picker", "name": "Variant picker", "limit": 1 },
+    {
+      "type": "variant_picker",
+      "name": "Variant picker",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "picker_type",
+          "label": "Default picker style",
+          "options": [
+            {
+              "value": "button",
+              "label": "Buttons"
+            },
+            {
+              "value": "dropdown",
+              "label": "Dropdown"
+            },
+            {
+              "value": "mixed",
+              "label": "Mixed"
+            }
+          ],
+          "default": "mixed"
+        },
+        {
+          "type": "select",
+          "id": "size_picker_type",
+          "label": "Size option style",
+          "options": [
+            {
+              "value": "button",
+              "label": "Buttons"
+            },
+            {
+              "value": "dropdown",
+              "label": "Dropdown"
+            }
+          ],
+          "default": "button"
+        },
+        {
+          "type": "select",
+          "id": "color_picker_type",
+          "label": "Color option style",
+          "options": [
+            {
+              "value": "color_swatch",
+              "label": "Color swatches"
+            },
+            {
+              "value": "image_swatch",
+              "label": "Image swatches"
+            },
+            {
+              "value": "button",
+              "label": "Buttons"
+            },
+            {
+              "value": "dropdown",
+              "label": "Dropdown"
+            }
+          ],
+          "default": "color_swatch"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_selected_value",
+          "label": "Show selected value",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_sold_out_values",
+          "label": "Show sold-out values",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "hide_unavailable",
+          "label": "Hide unavailable values",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "size_button_shape",
+          "label": "Size button shape",
+          "options": [
+            {
+              "value": "square",
+              "label": "Square"
+            },
+            {
+              "value": "rectangle",
+              "label": "Rectangle"
+            },
+            {
+              "value": "rounded",
+              "label": "Rounded"
+            },
+            {
+              "value": "pill",
+              "label": "Pill"
+            }
+          ],
+          "default": "rectangle"
+        },
+        {
+          "type": "range",
+          "id": "size_button_height",
+          "label": "Size button height",
+          "min": 32,
+          "max": 60,
+          "step": 2,
+          "unit": "px",
+          "default": 42
+        },
+        {
+          "type": "range",
+          "id": "size_button_min_width",
+          "label": "Minimum size button width",
+          "min": 36,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "default": 44
+        }
+      ]
+    },
     { "type": "quantity_selector", "name": "Quantity selector", "limit": 1 },
     { 
       "type": "buy_buttons", 
