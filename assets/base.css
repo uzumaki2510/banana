@@ -3747,3 +3747,111 @@ details-disclosure > details {
   align-items: center;
   gap: 1rem;
 }
+
+/* ============================================================================
+   GLOBAL TYPOGRAPHY OVERRIDES
+============================================================================ */
+
+body {
+  font-family: var(--font-body-family) !important;
+  font-size: var(--font-body-size) !important;
+  line-height: var(--font-body-line-height) !important;
+  letter-spacing: var(--font-body-letter-spacing) !important;
+}
+
+h1, .h1,
+h2, .h2,
+h3, .h3,
+h4, .h4,
+h5, .h5,
+h6, .h6 {
+  font-family: var(--font-heading-family) !important;
+  font-style: var(--font-heading-style) !important;
+  font-weight: var(--font-heading-weight) !important;
+  line-height: var(--font-heading-line-height) !important;
+  letter-spacing: var(--font-heading-letter-spacing) !important;
+  text-transform: var(--font-heading-text-transform) !important;
+}
+
+/* Base scale adjustment */
+h1, .h1 { font-size: calc(var(--font-heading-scale) * 4rem) !important; }
+h2, .h2 { font-size: calc(var(--font-heading-scale) * 3rem) !important; }
+h3, .h3 { font-size: calc(var(--font-heading-scale) * 2rem) !important; }
+h4, .h4 { font-size: calc(var(--font-heading-scale) * 1.5rem) !important; }
+
+/* Navigation */
+.header__menu-item,
+.menu-drawer__menu-item {
+  font-family: var(--font-navigation-family) !important;
+  font-style: var(--font-navigation-style) !important;
+  font-weight: var(--font-navigation-weight) !important;
+  font-size: var(--font-navigation-size) !important;
+  letter-spacing: var(--font-navigation-letter-spacing) !important;
+  text-transform: var(--font-navigation-text-transform) !important;
+}
+
+/* Buttons */
+.button,
+.shopify-payment-button__button,
+.shopify-challenge__button,
+.customer button {
+  font-family: var(--font-button-family) !important;
+  font-style: var(--font-button-style) !important;
+  font-weight: var(--font-button-weight) !important;
+  font-size: var(--font-button-size) !important;
+  letter-spacing: var(--font-button-letter-spacing) !important;
+  text-transform: var(--font-button-text-transform) !important;
+}
+
+/* Product */
+.product__title h1 {
+  font-family: var(--font-product-title-family) !important;
+  font-style: var(--font-product-title-style) !important;
+  font-weight: var(--font-product-title-weight) !important;
+  font-size: var(--font-product-title-size) !important;
+}
+
+.price__regular .price-item--regular,
+.price__sale .price-item--sale {
+  font-size: var(--font-product-price-size) !important;
+}
+
+.product__text.caption-with-letter-spacing {
+  font-size: var(--font-product-vendor-size) !important;
+}
+
+/* ============================================================================
+   HEADER MENU REPAIRS
+============================================================================ */
+
+.header__menu-list,
+.header__submenu,
+.menu-drawer__menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.header__menu-list {
+  display: flex;
+  align-items: center;
+  gap: var(--header-menu-gap, 2rem);
+}
+
+.header__inline-menu {
+  display: block;
+}
+
+.menu-drawer {
+  display: none;
+}
+
+@media screen and (max-width: 989px) {
+  .header__inline-menu {
+    display: none !important;
+  }
+
+  .menu-drawer {
+    display: block;
+  }
+}

@@ -269,3 +269,38 @@
   opacity: 1;
   pointer-events: auto;
 }
+
+/* ============================================================================
+   PURCHASE ROW LAYOUT
+============================================================================ */
+
+/* Stacked Layout is the default - already working as blocks stack vertically */
+
+/* Inline Layout */
+@media screen and (min-width: 750px) {
+  .product--purchase-inline .product__info-container {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+  }
+  
+  /* Make all blocks full width by default so text stays stacked */
+  .product--purchase-inline .product__info-container > * {
+    width: 100%;
+  }
+
+  /* Target specifically the quantity and the buy buttons wrapper */
+  .product--purchase-inline .product__info-container > .product-form__quantity {
+    width: 25%;
+    flex: 0 0 auto;
+  }
+  
+  .product--purchase-inline .product__info-container > div:has(.product-form) {
+    width: calc(75% - 1.5rem);
+    flex: 0 0 auto;
+  }
+  
+  .product--purchase-inline .product-form__buttons {
+    flex-direction: column;
+  }
+}

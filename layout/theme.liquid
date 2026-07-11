@@ -66,18 +66,14 @@
 
     {{ content_for_header }}
 
-    {%- liquid
-      assign body_font_bold = settings.type_body_font | font_modify: 'weight', 'bold'
-      assign body_font_italic = settings.type_body_font | font_modify: 'style', 'italic'
-      assign body_font_bold_italic = body_font_bold | font_modify: 'style', 'italic'
-    %}
-
     {% style %}
       {{ settings.type_body_font | font_face: font_display: 'swap' }}
-      {{ body_font_bold | font_face: font_display: 'swap' }}
-      {{ body_font_italic | font_face: font_display: 'swap' }}
-      {{ body_font_bold_italic | font_face: font_display: 'swap' }}
-      {{ settings.type_header_font | font_face: font_display: 'swap' }}
+      {{ settings.type_heading_font | font_face: font_display: 'swap' }}
+      {{ settings.type_nav_font | font_face: font_display: 'swap' }}
+      {{ settings.type_button_font | font_face: font_display: 'swap' }}
+      {{ settings.type_product_title_font | font_face: font_display: 'swap' }}
+      {{ settings.type_footer_heading_font | font_face: font_display: 'swap' }}
+      {{ settings.type_footer_link_font | font_face: font_display: 'swap' }}
 
       {% for scheme in settings.color_schemes -%}
         {% assign scheme_classes = scheme_classes | append: ', .color-' | append: scheme.id %}
@@ -128,14 +124,53 @@
         --font-body-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
         --font-body-style: {{ settings.type_body_font.style }};
         --font-body-weight: {{ settings.type_body_font.weight }};
-        --font-body-weight-bold: {{ settings.type_body_font.weight | plus: 300 | at_most: 1000 }};
+        --font-body-size: {{ settings.type_body_size | divided_by: 10.0 }}rem;
+        --font-body-line-height: {{ settings.type_body_line_height }};
+        --font-body-letter-spacing: {{ settings.type_body_letter_spacing }}px;
 
-        --font-heading-family: {{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
-        --font-heading-style: {{ settings.type_header_font.style }};
-        --font-heading-weight: {{ settings.type_header_font.weight }};
+        --font-heading-family: {{ settings.type_heading_font.family }}, {{ settings.type_heading_font.fallback_families }};
+        --font-heading-style: {{ settings.type_heading_font.style }};
+        --font-heading-weight: {{ settings.type_heading_font.weight }};
+        --font-heading-scale: {{ settings.type_heading_scale }};
+        --font-heading-line-height: {{ settings.type_heading_line_height }};
+        --font-heading-letter-spacing: {{ settings.type_heading_letter_spacing }}px;
+        --font-heading-text-transform: {% if settings.type_heading_uppercase %}uppercase{% else %}none{% endif %};
 
-        --font-body-scale: {{ settings.body_scale | divided_by: 100.0 }};
-        --font-heading-scale: {{ settings.heading_scale | times: 1.0 | divided_by: settings.body_scale }};
+        --font-navigation-family: {{ settings.type_nav_font.family }}, {{ settings.type_nav_font.fallback_families }};
+        --font-navigation-style: {{ settings.type_nav_font.style }};
+        --font-navigation-weight: {{ settings.type_nav_font.weight }};
+        --font-navigation-size: {{ settings.type_nav_size | divided_by: 10.0 }}rem;
+        --font-navigation-letter-spacing: {{ settings.type_nav_letter_spacing }}px;
+        --font-navigation-text-transform: {% if settings.type_nav_uppercase %}uppercase{% else %}none{% endif %};
+
+        --font-button-family: {{ settings.type_button_font.family }}, {{ settings.type_button_font.fallback_families }};
+        --font-button-style: {{ settings.type_button_font.style }};
+        --font-button-weight: {{ settings.type_button_font.weight }};
+        --font-button-size: {{ settings.type_button_size | divided_by: 10.0 }}rem;
+        --font-button-letter-spacing: {{ settings.type_button_letter_spacing }}px;
+        --font-button-text-transform: {% if settings.type_button_uppercase %}uppercase{% else %}none{% endif %};
+
+        --font-product-title-family: {{ settings.type_product_title_font.family }}, {{ settings.type_product_title_font.fallback_families }};
+        --font-product-title-style: {{ settings.type_product_title_font.style }};
+        --font-product-title-weight: {{ settings.type_product_title_font.weight }};
+        --font-product-title-size: {{ settings.type_product_title_size | divided_by: 10.0 }}rem;
+        --font-product-price-size: {{ settings.type_product_price_size | divided_by: 10.0 }}rem;
+        --font-product-vendor-size: {{ settings.type_product_vendor_size | divided_by: 10.0 }}rem;
+
+        --font-footer-heading-family: {{ settings.type_footer_heading_font.family }}, {{ settings.type_footer_heading_font.fallback_families }};
+        --font-footer-heading-style: {{ settings.type_footer_heading_font.style }};
+        --font-footer-heading-weight: {{ settings.type_footer_heading_font.weight }};
+        --font-footer-heading-size: {{ settings.type_footer_heading_size | divided_by: 10.0 }}rem;
+        --font-footer-heading-letter-spacing: {{ settings.type_footer_heading_letter_spacing }}px;
+        --font-footer-heading-text-transform: {% if settings.type_footer_heading_uppercase %}uppercase{% else %}none{% endif %};
+
+        --font-footer-link-family: {{ settings.type_footer_link_font.family }}, {{ settings.type_footer_link_font.fallback_families }};
+        --font-footer-link-style: {{ settings.type_footer_link_font.style }};
+        --font-footer-link-weight: {{ settings.type_footer_link_font.weight }};
+        --font-footer-link-size: {{ settings.type_footer_link_size | divided_by: 10.0 }}rem;
+        
+        --font-footer-body-size: {{ settings.type_footer_body_size | divided_by: 10.0 }}rem;
+        --font-footer-line-height: {{ settings.type_footer_line_height }};
 
         --media-padding: {{ settings.media_padding }}px;
         --media-border-opacity: {{ settings.media_border_opacity | divided_by: 100.0 }};

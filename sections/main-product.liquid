@@ -21,7 +21,7 @@
 
 <div class="color-{{ section.settings.color_scheme }} gradient">
   <div class="page-width section-{{ section.id }}-padding">
-    <div class="product product--desktop-grid product--{{ section.settings.desktop_gallery_width }} {% if product.media.size == 0 %}product--no-media{% endif %}">
+    <div class="product product--desktop-grid product--{{ section.settings.desktop_gallery_width }} product--purchase-{{ section.settings.purchase_layout }} {% if product.media.size == 0 %}product--no-media{% endif %}">
       
       <div class="product__media-wrapper">
         {% render 'product-media-gallery', product: product, section: section %}
@@ -92,6 +92,16 @@
       "min": 0, "max": 100, "step": 4, "unit": "px",
       "label": "Bottom padding",
       "default": 36
+    },
+    {
+      "type": "select",
+      "id": "purchase_layout",
+      "options": [
+        { "value": "stacked", "label": "Stacked" },
+        { "value": "inline", "label": "Quantity and Add to Cart inline" }
+      ],
+      "default": "stacked",
+      "label": "Purchase row layout"
     }
   ],
   "blocks": [

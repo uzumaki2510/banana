@@ -67,94 +67,288 @@
     "name": "Typography",
     "settings": [
       {
+        "type": "header",
+        "content": "Body Typography"
+      },
+      {
         "type": "font_picker",
         "id": "type_body_font",
-        "default": "sans-serif",
-        "label": "Body font"
-      },
-      {
-        "type": "font_picker",
-        "id": "type_header_font",
-        "default": "sans-serif",
-        "label": "Heading font"
-      },
-      {
-        "type": "font_picker",
-        "id": "type_accent_font",
-        "default": "sans-serif",
-        "label": "Accent font"
-      },
-      {
-        "type": "font_picker",
-        "id": "type_nav_font",
-        "default": "sans-serif",
-        "label": "Navigation font"
-      },
-      {
-        "type": "font_picker",
-        "id": "type_button_font",
-        "default": "sans-serif",
-        "label": "Button font"
+        "label": "Body font",
+        "default": "work_sans_n4"
       },
       {
         "type": "range",
-        "id": "type_base_size",
-        "min": 12,
+        "id": "type_body_size",
+        "label": "Body font size",
+        "min": 10,
         "max": 24,
         "step": 1,
-        "default": 16,
         "unit": "px",
-        "label": "Base font size"
-      },
-      {
-        "type": "range",
-        "id": "heading_scale",
-        "min": 100,
-        "max": 250,
-        "step": 5,
-        "default": 150,
-        "unit": "%",
-        "label": "Heading scale"
+        "default": 16
       },
       {
         "type": "range",
         "id": "type_body_line_height",
+        "label": "Body line height",
         "min": 1.0,
         "max": 2.0,
         "step": 0.1,
-        "default": 1.5,
-        "label": "Body line height"
+        "default": 1.5
       },
       {
         "type": "range",
-        "id": "type_header_line_height",
+        "id": "type_body_letter_spacing",
+        "label": "Body letter spacing",
+        "min": -2.0,
+        "max": 5.0,
+        "step": 0.1,
+        "unit": "px",
+        "default": 0.0
+      },
+      {
+        "type": "color",
+        "id": "color_body_text",
+        "label": "Body text color",
+        "default": "#121212"
+      },
+      {
+        "type": "color",
+        "id": "color_secondary_text",
+        "label": "Secondary text color",
+        "default": "#555555"
+      },
+      {
+        "type": "header",
+        "content": "Heading Typography"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_heading_font",
+        "label": "Heading font",
+        "default": "work_sans_n6"
+      },
+      {
+        "type": "range",
+        "id": "type_heading_scale",
+        "label": "Heading scale",
+        "min": 0.5,
+        "max": 3.0,
+        "step": 0.1,
+        "default": 1.0
+      },
+      {
+        "type": "range",
+        "id": "type_heading_line_height",
+        "label": "Heading line height",
         "min": 1.0,
         "max": 2.0,
         "step": 0.1,
-        "default": 1.2,
-        "label": "Heading line height"
+        "default": 1.2
       },
       {
         "type": "range",
-        "id": "type_letter_spacing",
-        "min": 0,
-        "max": 0.5,
-        "step": 0.05,
-        "default": 0,
-        "unit": "em",
-        "label": "Letter spacing"
+        "id": "type_heading_letter_spacing",
+        "label": "Heading letter spacing",
+        "min": -2.0,
+        "max": 5.0,
+        "step": 0.1,
+        "unit": "px",
+        "default": 0.0
       },
       {
         "type": "checkbox",
-        "id": "nav_uppercase",
-        "default": false,
-        "label": "Uppercase navigation"
+        "id": "type_heading_uppercase",
+        "label": "Uppercase headings",
+        "default": false
+      },
+      {
+        "type": "color",
+        "id": "color_heading_text",
+        "label": "Heading color",
+        "default": "#121212"
+      },
+      {
+        "type": "header",
+        "content": "Navigation Typography"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_nav_font",
+        "label": "Navigation font",
+        "default": "work_sans_n5"
+      },
+      {
+        "type": "range",
+        "id": "type_nav_size",
+        "label": "Navigation font size",
+        "min": 10,
+        "max": 24,
+        "step": 1,
+        "unit": "px",
+        "default": 16
+      },
+      {
+        "type": "range",
+        "id": "type_nav_letter_spacing",
+        "label": "Navigation letter spacing",
+        "min": -2.0,
+        "max": 5.0,
+        "step": 0.1,
+        "unit": "px",
+        "default": 0.0
       },
       {
         "type": "checkbox",
-        "id": "button_uppercase",
-        "default": false,
-        "label": "Uppercase buttons"
+        "id": "type_nav_uppercase",
+        "label": "Uppercase navigation",
+        "default": false
+      },
+      {
+        "type": "header",
+        "content": "Button Typography"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_button_font",
+        "label": "Button font",
+        "default": "work_sans_n6"
+      },
+      {
+        "type": "range",
+        "id": "type_button_size",
+        "label": "Button font size",
+        "min": 10,
+        "max": 24,
+        "step": 1,
+        "unit": "px",
+        "default": 16
+      },
+      {
+        "type": "range",
+        "id": "type_button_letter_spacing",
+        "label": "Button letter spacing",
+        "min": -2.0,
+        "max": 5.0,
+        "step": 0.1,
+        "unit": "px",
+        "default": 1.0
+      },
+      {
+        "type": "checkbox",
+        "id": "type_button_uppercase",
+        "label": "Uppercase buttons",
+        "default": false
+      },
+      {
+        "type": "header",
+        "content": "Product Typography"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_product_title_font",
+        "label": "Product-title font",
+        "default": "work_sans_n6"
+      },
+      {
+        "type": "range",
+        "id": "type_product_title_size",
+        "label": "Product-title font size",
+        "min": 10,
+        "max": 40,
+        "step": 1,
+        "unit": "px",
+        "default": 24
+      },
+      {
+        "type": "range",
+        "id": "type_product_price_size",
+        "label": "Product-price font size",
+        "min": 10,
+        "max": 40,
+        "step": 1,
+        "unit": "px",
+        "default": 18
+      },
+      {
+        "type": "range",
+        "id": "type_product_vendor_size",
+        "label": "Product-vendor font size",
+        "min": 10,
+        "max": 20,
+        "step": 1,
+        "unit": "px",
+        "default": 14
+      },
+      {
+        "type": "header",
+        "content": "Footer Typography"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_footer_heading_font",
+        "label": "Footer heading font",
+        "default": "work_sans_n6"
+      },
+      {
+        "type": "range",
+        "id": "type_footer_heading_size",
+        "label": "Footer heading size",
+        "min": 10,
+        "max": 30,
+        "step": 1,
+        "unit": "px",
+        "default": 18
+      },
+      {
+        "type": "range",
+        "id": "type_footer_heading_letter_spacing",
+        "label": "Footer heading letter spacing",
+        "min": -2.0,
+        "max": 5.0,
+        "step": 0.1,
+        "unit": "px",
+        "default": 0.5
+      },
+      {
+        "type": "checkbox",
+        "id": "type_footer_heading_uppercase",
+        "label": "Footer heading text transform uppercase",
+        "default": true
+      },
+      {
+        "type": "font_picker",
+        "id": "type_footer_link_font",
+        "label": "Footer link font",
+        "default": "work_sans_n4"
+      },
+      {
+        "type": "range",
+        "id": "type_footer_link_size",
+        "label": "Footer link size",
+        "min": 10,
+        "max": 24,
+        "step": 1,
+        "unit": "px",
+        "default": 14
+      },
+      {
+        "type": "range",
+        "id": "type_footer_body_size",
+        "label": "Footer body size",
+        "min": 10,
+        "max": 24,
+        "step": 1,
+        "unit": "px",
+        "default": 14
+      },
+      {
+        "type": "range",
+        "id": "type_footer_line_height",
+        "label": "Footer body line height",
+        "min": 1.0,
+        "max": 2.5,
+        "step": 0.1,
+        "default": 1.5
       }
     ]
   },
