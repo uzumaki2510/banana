@@ -1,32 +1,38 @@
 {% comment %}
-  Renders a swatch component.
-  Accepts:
-  - swatch: {Object} a swatch object
-  - shape: {String} swatch shape. Accepts 'square', defaults to circle.
+  Renders a single swatch element (used primarily for colors).
 
-  Usage:
-  {% render 'swatch',
-    swatch: value.swatch
-    shape: 'square'
-  %}
+  Accepts:
+  - value: {String} The string value of the variant option (e.g., "Navy Blue")
+  - image: {Object} Optional. The featured media object associated with this variant.
 {% endcomment %}
 
 {%- liquid
-  assign swatch_value = null
-  if swatch.image
-    assign image_url = swatch.image | image_url: width: 50
-    assign swatch_value = 'url(' | append: image_url | append: ')'
-    assign swatch_focal_point = swatch.image.presentation.focal_point
-  elsif swatch.color
-    assign swatch_value = 'rgb(' | append: swatch.color.rgb | append: ')'
+  assign color_swatch = value | downcase | handleize
+  
+  # Basic color mapping fallback if no image is provided or if we want pure CSS colors
+  assign bg_color = color_swatch
+  if color_swatch == 'navy-blue' or color_swatch == 'navy'
+    assign bg_color = '#000080'
+  elsif color_swatch == 'maroon'
+    assign bg_color = '#800000'
+  elsif color_swatch == 'mustard'
+    assign bg_color = '#ffdb58'
+  elsif color_swatch == 'olive'
+    assign bg_color = '#808000'
   endif
 -%}
 
-<span
-  {% if swatch_value %}
-    class="swatch{% if shape == 'square' %} swatch--square{% endif %}"
-    style="--swatch--background: {{ swatch_value }};{% if swatch_focal_point %} --swatch-focal-point: {{ swatch_focal_point }};{% endif %}"
-  {% else %}
-    class="swatch swatch--unavailable{% if shape == 'square' %} swatch--square{% endif %}"
-  {% endif %}
+<span 
+  class="swatch" 
+  style="
+    {% if image != blank %}
+      background-image: url({{ image | image_url: width: 100 }});
+      background-size: cover;
+      background-position: center;
+    {% else %}
+      background-color: {{ bg_color }};
+      /* Fallback to CSS variable if user defines custom hexes in their css */
+      background-color: var(--swatch-{{ color_swatch }}, {{ bg_color }});
+    {% endif %}
+  "
 ></span>

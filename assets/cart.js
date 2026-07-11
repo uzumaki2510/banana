@@ -1,320 +1,65 @@
 class CartRemoveButton extends HTMLElement {
   constructor() {
     super();
-
     this.addEventListener('click', (event) => {
       event.preventDefault();
       const cartItems = this.closest('cart-items') || this.closest('cart-drawer-items');
-      cartItems.updateQuantity(this.dataset.index, 0, event);
+      cartItems.updateQuantity(this.dataset.index, 0);
     });
   }
 }
-
 customElements.define('cart-remove-button', CartRemoveButton);
 
-class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement) {
+class CartDrawerItems extends HTMLElement {
   constructor() {
     super();
-    this.lineItemStatusElement =
-      document.getElementById('shopping-cart-line-item-status') || document.getElementById('CartDrawer-LineItemStatus');
-
-    const debouncedOnChange = debounce((event) => {
+    this.lineItemStatusElement = document.getElementById('shopping-cart-line-item-status') || document.getElementById('CartDrawer-LineItemStatus');
+    this.currentItemCount = Array.from(this.querySelectorAll('[name="updates[]"]')).reduce((total, quantityInput) => total + parseInt(quantityInput.value), 0);
+    this.debouncedOnChange = debounce((event) => {
       this.onChange(event);
-    }, ON_CHANGE_DEBOUNCE_TIMER);
-
-    this.addEventListener('change', debouncedOnChange.bind(this));
-  }
-
-  cartUpdateUnsubscriber = undefined;
-
-  static pendingCartDataPromise = null;
-
-  connectedCallback() {
-    // The factory base class auto-dispatches cart:view from the
-    // `view-event-payload` attribute (Liquid filter output). The drawer
-    // sets `view-event-trigger="manual"` to skip auto-dispatch.
-    super.connectedCallback();
-
-    this.cartUpdateUnsubscriber = subscribe(PUB_SUB_EVENTS.cartUpdate, (event) => {
-      if (event.source === 'cart-items') return;
-      return this.onCartUpdate();
-    });
-  }
-
-  // Fetches the full cart shape (used to resolve the cart:lines-update event
-  // promise after /cart/add.js, which only returns the added line — not the
-  // post-mutation cart aggregates). De-duplicated across concurrent callers.
-  static fetchCartData() {
-    if (!CartItems.pendingCartDataPromise) {
-      const pendingCartDataPromise = fetch(`${routes.cart_url}.json`)
-        .then((response) => response.json())
-        .catch(() => null)
-        .finally(() => {
-          if (CartItems.pendingCartDataPromise === pendingCartDataPromise) CartItems.pendingCartDataPromise = null;
-        });
-
-      CartItems.pendingCartDataPromise = pendingCartDataPromise;
-    }
-    return CartItems.pendingCartDataPromise;
-  }
-
-  disconnectedCallback() {
-    if (this.cartUpdateUnsubscriber) {
-      this.cartUpdateUnsubscriber();
-    }
-  }
-
-  resetQuantityInput(id) {
-    const input = this.querySelector(`#Quantity-${id}`);
-    input.value = input.getAttribute('value');
-    this.isEnterPressed = false;
-  }
-
-  setValidity(event, index, message) {
-    event.target.setCustomValidity(message);
-    event.target.reportValidity();
-    this.resetQuantityInput(index);
-    event.target.select();
-  }
-
-  validateQuantity(event) {
-    const inputValue = parseInt(event.target.value);
-    const index = event.target.dataset.index;
-    let message = '';
-
-    if (inputValue < event.target.dataset.min) {
-      message = window.quickOrderListStrings.min_error.replace('[min]', event.target.dataset.min);
-    } else if (inputValue > parseInt(event.target.max)) {
-      message = window.quickOrderListStrings.max_error.replace('[max]', event.target.max);
-    } else if (inputValue % parseInt(event.target.step) !== 0) {
-      message = window.quickOrderListStrings.step_error.replace('[step]', event.target.step);
-    }
-
-    if (message) {
-      this.setValidity(event, index, message);
-    } else {
-      event.target.setCustomValidity('');
-      event.target.reportValidity();
-      this.updateQuantity(
-        index,
-        inputValue,
-        event,
-        document.activeElement.getAttribute('name'),
-        event.target.dataset.quantityVariantId
-      );
-    }
+    }, 300);
+    this.addEventListener('change', this.debouncedOnChange.bind(this));
   }
 
   onChange(event) {
-    this.validateQuantity(event);
-  }
-
-  onCartUpdate() {
-    if (this.tagName === 'CART-DRAWER-ITEMS') {
-      return fetch(`${routes.cart_url}?section_id=cart-drawer`)
-        .then((response) => response.text())
-        .then((responseText) => {
-          const html = new DOMParser().parseFromString(responseText, 'text/html');
-          const selectors = ['cart-drawer-items', '.cart-drawer__footer'];
-          for (const selector of selectors) {
-            const targetElement = document.querySelector(selector);
-            const sourceElement = html.querySelector(selector);
-            if (targetElement && sourceElement) {
-              targetElement.replaceWith(sourceElement);
-            }
-          }
-        })
-        .catch((e) => {
-          console.error(e);
-        });
-    } else {
-      return fetch(`${routes.cart_url}?section_id=main-cart-items`)
-        .then((response) => response.text())
-        .then((responseText) => {
-          const html = new DOMParser().parseFromString(responseText, 'text/html');
-          const sourceQty = html.querySelector('cart-items');
-          this.innerHTML = sourceQty.innerHTML;
-        })
-        .catch((e) => {
-          console.error(e);
-        });
-    }
+    this.updateQuantity(event.target.dataset.index, event.target.value, document.activeElement.getAttribute('name'));
   }
 
   getSectionsToRender() {
     return [
-      {
-        id: 'main-cart-items',
-        section: document.getElementById('main-cart-items').dataset.id,
-        selector: '.js-contents',
-      },
-      {
-        id: 'cart-icon-bubble',
-        section: 'cart-icon-bubble',
-        selector: '.shopify-section',
-      },
-      {
-        id: 'cart-live-region-text',
-        section: 'cart-live-region-text',
-        selector: '.shopify-section',
-      },
-      {
-        id: 'main-cart-footer',
-        section: document.getElementById('main-cart-footer').dataset.id,
-        selector: '.js-contents',
-      },
+      { id: 'CartDrawer', section: 'cart-drawer', selector: '.drawer__inner' },
+      { id: 'cart-icon-bubble', section: 'cart-icon-bubble', selector: '.shopify-section' }
     ];
   }
 
-  updateQuantity(line, quantity, event, name, variantId) {
-    const eventTarget = event.currentTarget instanceof CartRemoveButton ? 'clear' : 'change';
-    const cartPerformanceUpdateMarker = CartPerformance.createStartingMarker(`${eventTarget}:user-action`);
-
+  updateQuantity(line, quantity, name) {
     this.enableLoading(line);
-
-    const action = quantity === 0 ? 'remove' : 'update';
-    const quantityInput = this.querySelector(`#Quantity-${line}`) || this.querySelector(`#Drawer-quantity-${line}`);
-    const lineVariantId = variantId || quantityInput?.dataset.quantityVariantId;
-    const lineKey = quantityInput?.dataset.quantityLineKey;
-    const linesUpdateDeferred = this.createCartLinesUpdateEvent(action, lineVariantId, quantity, lineKey);
-
-    // Cache sections before the fetch so we read dataset.id while elements still exist in the DOM
-    const sectionsToRender = this.getSectionsToRender();
-
-    const body = JSON.stringify({
-      line,
-      quantity,
-      sections: sectionsToRender.map((section) => section.section),
-      sections_url: window.location.pathname,
-    });
+    const body = JSON.stringify({ line, quantity, sections: this.getSectionsToRender().map((s) => s.section), sections_url: window.location.pathname });
 
     fetch(`${routes.cart_change_url}`, { ...fetchConfig(), ...{ body } })
-      .then((response) => {
-        return response.text();
-      })
+      .then((response) => response.text())
       .then((state) => {
         const parsedState = JSON.parse(state);
+        
+        this.getSectionsToRender().forEach((section => {
+          const elementToReplace = document.getElementById(section.id).querySelector(section.selector) || document.getElementById(section.id);
+          elementToReplace.innerHTML = this.getSectionInnerHTML(parsedState.sections[section.section], section.selector);
+        }));
 
-        if (parsedState.errors) {
-          this.dispatchCartErrorEvent(parsedState.errors, 'INVALID');
-          linesUpdateDeferred?.reject(new Error(parsedState.errors));
-        } else {
-          this.resolveCartLinesUpdate(linesUpdateDeferred, parsedState);
-        }
-
-        CartPerformance.measure(`${eventTarget}:paint-updated-sections`, () => {
-          const quantityElement =
-            document.getElementById(`Quantity-${line}`) || document.getElementById(`Drawer-quantity-${line}`);
-          const items = document.querySelectorAll('.cart-item');
-
-          if (parsedState.errors) {
-            quantityElement.value = quantityElement.getAttribute('value');
-            this.updateLiveRegions(line, parsedState.errors);
-            return;
-          }
-
-          this.classList.toggle('is-empty', parsedState.item_count === 0);
-          const cartDrawerWrapper = document.querySelector('cart-drawer');
-          const cartFooter = document.getElementById('main-cart-footer');
-
-          if (cartFooter) cartFooter.classList.toggle('is-empty', parsedState.item_count === 0);
-          if (cartDrawerWrapper) cartDrawerWrapper.classList.toggle('is-empty', parsedState.item_count === 0);
-
-          sectionsToRender.forEach((section) => {
-            const elementToReplace =
-              document.getElementById(section.id).querySelector(section.selector) ||
-              document.getElementById(section.id);
-            elementToReplace.innerHTML = this.getSectionInnerHTML(
-              parsedState.sections[section.section],
-              section.selector
-            );
-          });
-          const updatedValue = parsedState.items[line - 1] ? parsedState.items[line - 1].quantity : undefined;
-          let message = '';
-          if (items.length === parsedState.items.length && updatedValue !== parseInt(quantityElement.value)) {
-            if (typeof updatedValue === 'undefined') {
-              message = window.cartStrings.error;
-            } else {
-              message = window.cartStrings.quantityError.replace('[quantity]', updatedValue);
-            }
-          }
-          this.updateLiveRegions(line, message);
-
-          const lineItem =
-            document.getElementById(`CartItem-${line}`) || document.getElementById(`CartDrawer-Item-${line}`);
-          if (lineItem && lineItem.querySelector(`[name="${name}"]`)) {
-            cartDrawerWrapper
-              ? trapFocus(cartDrawerWrapper, lineItem.querySelector(`[name="${name}"]`))
-              : lineItem.querySelector(`[name="${name}"]`).focus();
-          } else if (parsedState.item_count === 0 && cartDrawerWrapper?.querySelector('.drawer__inner-empty')) {
-            trapFocus(cartDrawerWrapper.querySelector('.drawer__inner-empty'), cartDrawerWrapper.querySelector('a'));
-          } else if (document.querySelector('.cart-item') && cartDrawerWrapper) {
-            trapFocus(cartDrawerWrapper, document.querySelector('.cart-item__name'));
-          }
-        });
-
-        publish(PUB_SUB_EVENTS.cartUpdate, { source: 'cart-items', cartData: parsedState, variantId: variantId });
-      })
-      .catch((e) => {
-        this.querySelectorAll('.loading__spinner').forEach((overlay) => overlay.classList.add('hidden'));
-        const errors = document.getElementById('cart-errors') || document.getElementById('CartDrawer-CartErrors');
-        if (errors) errors.textContent = window.cartStrings.error;
-        this.dispatchCartErrorEvent(window.cartStrings.error, 'SERVICE_UNAVAILABLE');
-        linesUpdateDeferred?.reject(e);
-      })
-      .finally(() => {
+        this.updateLiveRegions(line, parsedState.item_count);
         this.disableLoading(line);
-        CartPerformance.measureFromMarker(`${eventTarget}:user-action`, cartPerformanceUpdateMarker);
+      }).catch(() => {
+        this.disableLoading(line);
       });
   }
 
-  createCartLinesUpdateEvent(action, variantId, quantity, lineKey) {
-    const { CartLinesUpdateEvent } = window.StandardEvents || {};
-    if (!CartLinesUpdateEvent || !variantId) return null;
-    // No AJAX line key on the row — likely cached HTML rendered before this
-    // attribute landed. Skip dispatch rather than emit an event with id: ''.
-    if (!lineKey) return null;
-
-    const deferred = CartLinesUpdateEvent.createPromise();
-    this.dispatchEvent(
-      new CartLinesUpdateEvent({
-        action,
-        context: 'cart',
-        lines: [{ id: lineKey, quantity }],
-        promise: deferred.promise,
-      })
-    );
-    return deferred;
-  }
-
-  resolveCartLinesUpdate(deferred, parsedState) {
-    if (!deferred) return;
-    const { CartLinesUpdateEvent } = window.StandardEvents || {};
-    if (!CartLinesUpdateEvent) return;
-
-    deferred.resolve({ cart: CartLinesUpdateEvent.createCartFromAjaxResponse(parsedState) });
-  }
-
-  dispatchCartErrorEvent(message, code) {
-    const { CartErrorEvent } = window.StandardEvents || {};
-    if (!CartErrorEvent) return;
-    this.dispatchEvent(new CartErrorEvent({ error: message, code }));
-  }
-
-  updateLiveRegions(line, message) {
-    const lineItemError =
-      document.getElementById(`Line-item-error-${line}`) || document.getElementById(`CartDrawer-LineItemError-${line}`);
-    if (lineItemError) lineItemError.querySelector('.cart-item__error-text').textContent = message;
-
-    this.lineItemStatusElement.setAttribute('aria-hidden', true);
-
-    const cartStatus =
-      document.getElementById('cart-live-region-text') || document.getElementById('CartDrawer-LiveRegionText');
-    cartStatus.setAttribute('aria-hidden', false);
-
-    setTimeout(() => {
-      cartStatus.setAttribute('aria-hidden', true);
-    }, 1000);
+  updateLiveRegions(line, itemCount) {
+    if (this.currentItemCount === itemCount) {
+      const lineItemError = document.getElementById(`Line-item-error-${line}`);
+      const quantityElement = document.getElementById(`Quantity-${line}`);
+      if (lineItemError) lineItemError.querySelector('.cart-item__error-text').innerHTML = window.cartStrings.quantityError.replace('[quantity]', quantityElement.value);
+    }
+    this.currentItemCount = itemCount;
   }
 
   getSectionInnerHTML(html, selector) {
@@ -324,92 +69,83 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
   enableLoading(line) {
     const mainCartItems = document.getElementById('main-cart-items') || document.getElementById('CartDrawer-CartItems');
     mainCartItems.classList.add('cart__items--disabled');
-
-    const cartItemElements = this.querySelectorAll(`#CartItem-${line} .loading__spinner`);
-    const cartDrawerItemElements = this.querySelectorAll(`#CartDrawer-Item-${line} .loading__spinner`);
-
-    [...cartItemElements, ...cartDrawerItemElements].forEach((overlay) => overlay.classList.remove('hidden'));
-
-    document.activeElement.blur();
-    this.lineItemStatusElement.setAttribute('aria-hidden', false);
   }
 
   disableLoading(line) {
     const mainCartItems = document.getElementById('main-cart-items') || document.getElementById('CartDrawer-CartItems');
     mainCartItems.classList.remove('cart__items--disabled');
-
-    const cartItemElements = this.querySelectorAll(`#CartItem-${line} .loading__spinner`);
-    const cartDrawerItemElements = this.querySelectorAll(`#CartDrawer-Item-${line} .loading__spinner`);
-
-    cartItemElements.forEach((overlay) => overlay.classList.add('hidden'));
-    cartDrawerItemElements.forEach((overlay) => overlay.classList.add('hidden'));
   }
 }
+customElements.define('cart-drawer-items', CartDrawerItems);
 
-customElements.define('cart-items', CartItems);
+class CartDrawer extends HTMLElement {
+  constructor() {
+    super();
+    this.addEventListener('keyup', (evt) => evt.code === 'Escape' && this.close());
+    this.querySelector('#CartDrawer-Overlay').addEventListener('click', this.close.bind(this));
+    this.setHeaderCartIconAccessibility();
+  }
 
-if (!customElements.get('cart-note')) {
-  customElements.define(
-    'cart-note',
-    class CartNote extends HTMLElement {
-      constructor() {
-        super();
-
-        this.addEventListener(
-          'input',
-          debounce((event) => {
-            const newNote = event.target.value;
-            const noteDeferred = this.dispatchNoteUpdateEvent(newNote);
-
-            const body = JSON.stringify({ note: newNote });
-            fetch(`${routes.cart_update_url}`, { ...fetchConfig(), ...{ body } })
-              .then((r) => r.json())
-              .then((cart) => {
-                if (!cart || cart.errors) {
-                  throw Object.assign(new Error(cart?.errors), { code: 'INVALID' });
-                }
-
-                if (noteDeferred) {
-                  const { CartNoteUpdateEvent } = window.StandardEvents || {};
-                  if (CartNoteUpdateEvent) {
-                    noteDeferred.resolve({ cart: CartNoteUpdateEvent.createCartFromAjaxResponse(cart) });
-                  }
-                }
-                CartPerformance.measureFromEvent('note-update:user-action', event);
-              })
-              .catch((e) => {
-                noteDeferred?.reject(e);
-                const { CartErrorEvent } = window.StandardEvents || {};
-                if (CartErrorEvent) {
-                  this.dispatchEvent(
-                    new CartErrorEvent({
-                      error: e.message || 'Note update failed',
-                      code: e.code || 'SERVICE_UNAVAILABLE',
-                    })
-                  );
-                }
-              });
-          }, ON_CHANGE_DEBOUNCE_TIMER)
-        );
-      }
-
-      dispatchNoteUpdateEvent(newNote) {
-        const { CartNoteUpdateEvent } = window.StandardEvents || {};
-        if (!CartNoteUpdateEvent) return null;
-
-        const context = this.closest('dialog') || this.closest('cart-drawer') ? 'dialog' : 'cart';
-        const deferred = CartNoteUpdateEvent.createPromise();
-
-        this.dispatchEvent(
-          new CartNoteUpdateEvent({
-            context,
-            note: newNote,
-            promise: deferred.promise,
-          })
-        );
-
-        return deferred;
-      }
+  setHeaderCartIconAccessibility() {
+    const cartLink = document.querySelector('#cart-icon-bubble');
+    if (cartLink) {
+      cartLink.setAttribute('role', 'button');
+      cartLink.setAttribute('aria-haspopup', 'dialog');
+      cartLink.addEventListener('click', (event) => {
+        event.preventDefault();
+        this.open(cartLink);
+      });
+      cartLink.addEventListener('keydown', (event) => {
+        if (event.code.toUpperCase() === 'SPACE') {
+          event.preventDefault();
+          this.open(cartLink);
+        }
+      });
     }
-  );
+  }
+
+  open(openedBy) {
+    if (openedBy) this.openedBy = openedBy;
+
+    const cartDrawerNote = this.querySelector('[id^="Details-"] summary');
+    if (cartDrawerNote && !cartDrawerNote.hasAttribute('role')) this.setSummaryAccessibility(cartDrawerNote);
+
+    setTimeout(() => {
+      this.classList.add('animate', 'active');
+      this.addEventListener('transitionend', () => {
+        const containerToTrapFocusOn = this.classList.contains('is-empty') ? this.querySelector('.drawer__inner-empty') : document.getElementById('CartDrawer');
+        const focusElement = this.querySelector('.drawer__inner') || this.querySelector('.drawer__close');
+        trapFocus(containerToTrapFocusOn, focusElement);
+      }, { once: true });
+    });
+
+    document.body.classList.add('overflow-hidden');
+  }
+
+  close() {
+    this.classList.remove('active');
+    removeTrapFocus(this.openedBy);
+    document.body.classList.remove('overflow-hidden');
+  }
+
+  renderContents(parsedState) {
+    this.getSectionsToRender().forEach((section => {
+      const sectionElement = section.selector ? document.querySelector(section.selector) : document.getElementById(section.id);
+      if (sectionElement) sectionElement.innerHTML = this.getSectionInnerHTML(parsedState.sections[section.id], section.selector);
+    }));
+
+    this.open();
+  }
+
+  getSectionsToRender() {
+    return [
+      { id: 'cart-drawer', selector: '#CartDrawer' },
+      { id: 'cart-icon-bubble' }
+    ];
+  }
+
+  getSectionInnerHTML(html, selector = '.shopify-section') {
+    return new DOMParser().parseFromString(html, 'text/html').querySelector(selector).innerHTML;
+  }
 }
+customElements.define('cart-drawer', CartDrawer);

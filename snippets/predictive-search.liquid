@@ -1,0 +1,52 @@
+{% comment %}
+  Renders predictive search wrapper.
+  Accepts:
+  - context: {String} 'header' or 'modal'
+{% endcomment %}
+
+{{ 'component-predictive-search.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'predictive-search.js' | asset_url }}" defer="defer"></script>
+
+<predictive-search class="search-modal__form" data-loading-text="Loading...">
+  <form action="{{ routes.search_url }}" method="get" role="search" class="search search-modal__form">
+    <div class="field">
+      <input class="search__input field__input"
+        id="Search-In-Modal"
+        type="search"
+        name="q"
+        value=""
+        placeholder="Search"
+        role="combobox"
+        aria-expanded="false"
+        aria-owns="predictive-search-results"
+        aria-controls="predictive-search-results"
+        aria-haspopup="listbox"
+        aria-autocomplete="list"
+        autocorrect="off"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+      >
+      <label class="field__label" for="Search-In-Modal">Search</label>
+      <input type="hidden" name="options[prefix]" value="last">
+      
+      <button type="reset" class="reset__button field__button{% if search.terms == blank %} hidden{% endif %}" aria-label="Clear search term">
+        {{- 'icon-close.svg' | inline_asset_content -}}
+      </button>
+      
+      <button class="search__button field__button" aria-label="Search">
+        {{- 'icon-search.svg' | inline_asset_content -}}
+      </button>
+    </div>
+
+    <div class="predictive-search predictive-search--header" tabindex="-1" data-predictive-search>
+      <div class="predictive-search__loading-state">
+        <svg aria-hidden="true" focusable="false" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
+          <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
+        </svg>
+      </div>
+    </div>
+
+    <span class="predictive-search-status visually-hidden" role="status" aria-hidden="true"></span>
+  </form>
+</predictive-search>

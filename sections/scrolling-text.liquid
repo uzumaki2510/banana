@@ -1,0 +1,278 @@
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  .scrolling-text--{{ section.id }} {
+    overflow: hidden;
+    white-space: nowrap;
+    position: relative;
+    display: flex;
+    align-items: center;
+    border-top: {{ section.settings.border_thickness }}px solid {{ section.settings.border_color }};
+    border-bottom: {{ section.settings.border_thickness }}px solid {{ section.settings.border_color }};
+  }
+
+  .scrolling-text__inner {
+    display: flex;
+    animation: scrollText {{ section.settings.speed }}s linear infinite;
+    {% if section.settings.direction == 'right' %}
+      animation-direction: reverse;
+    {% endif %}
+  }
+
+  .scrolling-text--{{ section.id }}:hover .scrolling-text__inner {
+    {% if section.settings.pause_on_hover %}
+      animation-play-state: paused;
+    {% endif %}
+  }
+
+  .scrolling-text__item {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 {{ section.settings.gap }}rem;
+    font-size: {{ section.settings.text_size }}rem;
+    font-weight: {{ section.settings.text_weight }};
+    letter-spacing: {{ section.settings.letter_spacing }}em;
+    text-transform: {{ section.settings.text_transform }};
+    color: {{ section.settings.text_color }};
+  }
+  
+  .scrolling-text__item svg {
+    margin-right: 1.5rem;
+    height: calc({{ section.settings.text_size }}rem * 0.8);
+    width: auto;
+    fill: currentColor;
+  }
+  
+  .scrolling-text__item img {
+    margin-right: 1.5rem;
+    height: calc({{ section.settings.text_size }}rem * 1.5);
+    width: auto;
+    object-fit: contain;
+  }
+
+  @keyframes scrollText {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
+  <div class="scrolling-text--{{ section.id }}">
+    <div class="scrolling-text__inner" aria-hidden="true">
+      {%- for i in (1..10) -%}
+        {%- for block in section.blocks -%}
+          <div class="scrolling-text__item" {{ block.shopify_attributes }}>
+            {%- if block.settings.image != blank -%}
+              <img src="{{ block.settings.image | image_url: height: 100 }}" height="{{ block.settings.image.height }}" width="{{ block.settings.image.width }}" alt="{{ block.settings.image.alt }}" loading="lazy">
+            {%- elsif block.settings.icon != 'none' -%}
+              {% render 'icon-accordion', icon: block.settings.icon %}
+            {%- endif -%}
+            
+            {%- if block.settings.link != blank -%}
+              <a href="{{ block.settings.link }}" class="full-unstyled-link">{{ block.settings.text }}</a>
+            {%- else -%}
+              <span>{{ block.settings.text }}</span>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Scrolling text",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "s",
+      "label": "Scroll speed",
+      "default": 30
+    },
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "Direction",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause on hover",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "min": 1,
+      "max": 10,
+      "step": 0.5,
+      "unit": "rem",
+      "label": "Text size",
+      "default": 3
+    },
+    {
+      "type": "select",
+      "id": "text_weight",
+      "label": "Text weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "600", "label": "Semi-bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "select",
+      "id": "text_transform",
+      "label": "Text transform",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "uppercase", "label": "Uppercase" }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "range",
+      "id": "letter_spacing",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.05,
+      "unit": "em",
+      "label": "Letter spacing",
+      "default": 0.1
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "rem",
+      "label": "Gap between items",
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Borders"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "transparent"
+    },
+    {
+      "type": "range",
+      "id": "border_thickness",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "label": "Border thickness",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 20
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "name": "Text item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Scrolling Announcement"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "check", "label": "Checkmark" },
+            { "value": "star", "label": "Star" },
+            { "value": "heart", "label": "Heart" }
+          ],
+          "default": "star"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Custom image icon"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Scrolling text",
+      "blocks": [
+        { "type": "text" },
+        { "type": "text" },
+        { "type": "text" }
+      ]
+    }
+  ]
+}
+{% endschema %}

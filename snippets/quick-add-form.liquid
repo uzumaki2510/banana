@@ -1,0 +1,85 @@
+{% comment %}
+  Renders a quick add product form for the modal.
+  Accepts:
+  - product: {Object} Product object
+{% endcomment %}
+
+<div class="quick-add-form__wrapper">
+  <div class="quick-add-form__header">
+    <div class="quick-add-form__image">
+      <img src="{{ product.featured_media | image_url: width: 150 }}" alt="{{ product.title | escape }}" width="75" height="{{ 75 | divided_by: product.featured_media.aspect_ratio | round }}" loading="lazy">
+    </div>
+    <div class="quick-add-form__info">
+      <h2 class="h4">{{ product.title | escape }}</h2>
+      <div id="price-{{ product.id }}" role="status">
+        {% render 'price', product: product, use_variant: true, show_badges: true %}
+      </div>
+    </div>
+  </div>
+
+  <product-info id="ProductInfo-{{ product.id }}" class="quick-add-form__product-info">
+    {%- assign product_form_id = 'product-form-' | append: product.id -%}
+
+    {%- unless product.has_only_default_variant -%}
+      <variant-selects class="no-js-hidden" data-section="{{ section.id }}" data-url="{{ product.url }}" data-update-url="false">
+        {%- for option in product.options_with_values -%}
+          <div class="product-form__input product-form__input--dropdown">
+            <label class="form__label" for="Option-{{ product.id }}-{{ forloop.index0 }}">
+              {{ option.name }}
+            </label>
+            <div class="select">
+              <select id="Option-{{ product.id }}-{{ forloop.index0 }}"
+                class="select__select"
+                name="options[{{ option.name | escape }}]"
+                form="{{ product_form_id }}"
+              >
+                {%- for value in option.values -%}
+                  <option value="{{ value | escape }}" {% if option.selected_value == value %}selected="selected"{% endif %}>
+                    {{ value }}
+                  </option>
+                {%- endfor -%}
+              </select>
+              {{- 'icon-caret.svg' | inline_asset_content -}}
+            </div>
+          </div>
+        {%- endfor -%}
+
+        <script type="application/json">
+          {{ product.variants | json }}
+        </script>
+      </variant-selects>
+    {%- endunless -%}
+
+    <product-form class="product-form">
+      <div class="product-form__error-message-wrapper" role="alert" hidden>
+        <span class="product-form__error-message"></span>
+      </div>
+
+      {%- form 'product', product, id: product_form_id, class: 'form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+        <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}" disabled>
+        
+        <div class="product-form__buttons">
+          <button
+            type="submit"
+            name="add"
+            class="product-form__submit button button--full-width button--primary"
+            {% if product.selected_or_first_available_variant.available == false %}disabled{% endif %}
+          >
+            <span>
+              {%- if product.selected_or_first_available_variant.available -%}
+                {{ 'products.product.add_to_cart' | t }}
+              {%- else -%}
+                {{ 'products.product.sold_out' | t }}
+              {%- endif -%}
+            </span>
+            <div class="loading-overlay__spinner hidden">
+              <svg aria-hidden="true" focusable="false" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
+                <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
+              </svg>
+            </div>
+          </button>
+        </div>
+      {%- endform -%}
+    </product-form>
+  </product-info>
+</div>

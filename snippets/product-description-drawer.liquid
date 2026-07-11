@@ -1,0 +1,15 @@
+
+<product-drawer id="Drawer-Description-{{ section.id }}" class="product-drawer">
+  <div class="product-drawer__inner">
+    <div class="product-drawer__header">
+      <h2 class="h4">Product Description</h2>
+      <button class="drawer__close" type="button" aria-label="Close">
+        {% render 'icon-close' %}
+      </button>
+    </div>
+    <div class="drawer__content rte">
+      {{ product.description }}
+    </div>
+  </div>
+</product-drawer>
+<div class="product-drawer__overlay"></div>

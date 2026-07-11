@@ -1,0 +1,45 @@
+{% comment %}
+  Renders a reusable modal dialog with accessibility features.
+  Uses the native <dialog> element for built-in accessibility.
+
+  Accepts:
+  - id: {String} Unique modal ID (required)
+  - title: {String} Modal title
+  - class: {String} Additional CSS class
+  - style: {String} 'modal' or 'drawer' (default: 'modal')
+
+  Usage:
+  {% render 'modal-dialog', id: 'my-modal', title: 'My Dialog' %}
+{% endcomment %}
+
+{%- assign dialog_style = style | default: 'modal' -%}
+
+<dialog
+  id="{{ id }}"
+  class="modal-dialog modal-dialog--{{ dialog_style }} {{ class }}"
+  role="dialog"
+  aria-label="{{ title | escape }}"
+  aria-modal="true"
+>
+  <div class="modal-dialog__inner">
+    <header class="modal-dialog__header">
+      {%- if title != blank -%}
+        <h2 class="modal-dialog__title h4">{{ title }}</h2>
+      {%- endif -%}
+      <button
+        type="button"
+        class="modal-dialog__close"
+        aria-label="{{ 'accessibility.close' | t | default: 'Close' }}"
+        data-modal-close
+      >
+        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </header>
+    <div class="modal-dialog__content">
+      {{ content }}
+    </div>
+  </div>
+</dialog>

@@ -1,0 +1,126 @@
+{{ 'component-cart-drawer.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'cart.js' | asset_url }}" defer="defer"></script>
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  .cart-page-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4rem;
+  }
+
+  @media screen and (min-width: 990px) {
+    .cart-page-layout {
+      grid-template-columns: 2fr 1fr;
+    }
+    .cart-page-layout__footer {
+      position: sticky;
+      top: 4rem;
+    }
+  }
+{%- endstyle -%}
+
+<div class="page-width section-{{ section.id }}-padding">
+  <div class="title-wrapper-with-link">
+    <h1 class="title title--primary">Your cart</h1>
+    <a href="{{ routes.all_products_collection_url }}" class="underlined-link">Continue shopping</a>
+  </div>
+
+  <cart-drawer-items class="{% if cart == empty %} is-empty{% endif %}">
+    <form action="{{ routes.cart_url }}" class="cart__contents critical-hidden" method="post" id="cart">
+      <div class="cart-page-layout" id="main-cart-items" data-id="{{ section.id }}">
+        
+        <div class="cart-page-layout__items">
+          {%- if cart != empty -%}
+            {%- if section.settings.show_free_shipping_progress -%}
+              {% render 'free-shipping-progress', threshold: section.settings.free_shipping_threshold %}
+            {%- endif -%}
+
+            <table class="cart-items" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th id="ColumnProduct" scope="col" role="columnheader">Product</th>
+                  <th id="ColumnTotal" scope="col" role="columnheader">Total</th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup">
+                {%- for item in cart.items -%}
+                  {% render 'cart-item', item: item %}
+                {%- endfor -%}
+              </tbody>
+            </table>
+          {%- else -%}
+            <div class="cart__empty-text center" style="padding: 10rem 0;">
+              <h2>Your cart is empty</h2>
+              <a href="{{ routes.all_products_collection_url }}" class="button">Continue shopping</a>
+            </div>
+          {%- endif -%}
+        </div>
+
+        {%- if cart != empty -%}
+          <div class="cart-page-layout__footer color-{{ section.settings.color_scheme }}">
+            <div class="cart__blocks">
+              <div class="cart__footer-wrapper">
+                <div class="totals" role="status">
+                  <h2 class="totals__subtotal">Subtotal</h2>
+                  <p class="totals__subtotal-value">{{ cart.total_price | money_with_currency }}</p>
+                </div>
+
+                {%- if cart.cart_level_discount_applications.size > 0 -%}
+                  <ul class="discounts list-unstyled" role="list" aria-label="Discounts">
+                    {%- for discount in cart.cart_level_discount_applications -%}
+                      <li class="discounts__discount">
+                        {{ discount.title }}
+                        (-{{ discount.total_allocated_amount | money }})
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                {%- endif -%}
+                
+                <small class="tax-note caption-large rte">Taxes and shipping calculated at checkout</small>
+
+                <div class="cart__ctas" {{ block.shopify_attributes }}>
+                  <noscript>
+                    <button type="submit" class="cart__update-button button button--secondary" form="cart">Update</button>
+                  </noscript>
+
+                  <button type="submit" id="checkout" class="cart__checkout-button button button--primary button--full-width" name="checkout"{% if cart == empty %} disabled{% endif %} form="cart">
+                    Checkout
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        {%- endif -%}
+
+      </div>
+    </form>
+  </cart-drawer-items>
+</div>
+
+{% schema %}
+{
+  "name": "Cart",
+  "class": "section",
+  "settings": [
+    { "type": "checkbox", "id": "show_vendor", "default": true, "label": "Show product vendor" },
+    { "type": "checkbox", "id": "show_free_shipping_progress", "default": true, "label": "Show free shipping progress" },
+    { "type": "number", "id": "free_shipping_threshold", "default": 100, "label": "Free shipping threshold" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Footer color scheme", "default": "scheme-2" },
+    { "type": "header", "content": "Padding" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "default": 36, "label": "Top padding" },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "default": 36, "label": "Bottom padding" }
+  ]
+}
+{% endschema %}

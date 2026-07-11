@@ -1,0 +1,246 @@
+{%- for block in section.blocks -%}
+  {%- case block.type -%}
+    {%- when '@app' -%}
+      {% render block %}
+
+    {%- when 'breadcrumb' -%}
+      <nav class="breadcrumb" role="navigation" aria-label="breadcrumbs" {{ block.shopify_attributes }}>
+        <a href="{{ routes.root_url }}">Home</a>
+        {% if product.collections.size > 0 %}
+          <span aria-hidden="true">&rsaquo;</span>
+          <a href="{{ product.collections.first.url }}">{{ product.collections.first.title }}</a>
+        {% endif %}
+        <span aria-hidden="true">&rsaquo;</span>
+        <span>{{ product.title }}</span>
+      </nav>
+
+    {%- when 'vendor' -%}
+      <div class="product__vendor" {{ block.shopify_attributes }}>{{ product.vendor }}</div>
+
+    {%- when 'product_type' -%}
+      <div class="product__type" {{ block.shopify_attributes }}>{{ product.type }}</div>
+
+    {%- when 'title' -%}
+      <h1 class="product__title" {{ block.shopify_attributes }}>{{ product.title | escape }}</h1>
+
+    {%- when 'subtitle' -%}
+      {%- if product.metafields.descriptors.subtitle != blank -%}
+        <div class="product__subtitle rte" {{ block.shopify_attributes }}>{{ product.metafields.descriptors.subtitle }}</div>
+      {%- endif -%}
+
+    {%- when 'rating' -%}
+      {%- if product.metafields.reviews.rating.value != blank -%}
+        <div class="rating-wrapper" {{ block.shopify_attributes }}>
+          <div class="rating" role="img" aria-label="{{ 'accessibility.star_reviews_info' | t: rating_value: product.metafields.reviews.rating.value, rating_max: product.metafields.reviews.rating.value.scale_max }}">
+            <span aria-hidden="true" class="rating-star" style="--rating: {{ product.metafields.reviews.rating.value.rating | floor }}; --rating-max: {{ product.metafields.reviews.rating.value.scale_max }}; --rating-decimal: {{ rating_decimal }};"></span>
+          </div>
+          <p class="rating-text caption">
+            <span aria-hidden="true">{{ product.metafields.reviews.rating.value }} / {{ product.metafields.reviews.rating.value.scale_max }}</span>
+          </p>
+          <p class="rating-count caption">
+            <span aria-hidden="true">({{ product.metafields.reviews.rating_count }})</span>
+          </p>
+        </div>
+      {%- endif -%}
+
+    {%- when 'price' -%}
+      <div class="product__price" id="price-{{ section.id }}" role="status" {{ block.shopify_attributes }}>
+        {% render 'price', product: product, use_variant: true, show_badges: true, price_class: 'price--large' %}
+      </div>
+
+    {%- when 'compare_at_price' -%}
+      {%- if product.selected_or_first_available_variant.compare_at_price > product.selected_or_first_available_variant.price -%}
+        <div class="product__compare-at" {{ block.shopify_attributes }}>
+          <s class="price-item price-item--regular">
+            {{ product.selected_or_first_available_variant.compare_at_price | money }}
+          </s>
+        </div>
+      {%- endif -%}
+
+    {%- when 'discount' -%}
+      {%- if product.selected_or_first_available_variant.compare_at_price > product.selected_or_first_available_variant.price -%}
+        {%- assign saved = product.selected_or_first_available_variant.compare_at_price | minus: product.selected_or_first_available_variant.price | times: 100.0 | divided_by: product.selected_or_first_available_variant.compare_at_price | round -%}
+        <div class="product__discount badge badge--sale" {{ block.shopify_attributes }}>
+          Save {{ saved }}%
+        </div>
+      {%- endif -%}
+
+    {%- when 'tax' -%}
+      <div class="product__tax caption" {{ block.shopify_attributes }}>
+        {%- if shop.taxes_included -%}
+          {{ 'products.product.include_taxes' | t }}
+        {%- endif -%}
+        {%- if shop.shipping_policy.body != blank -%}
+          {{ 'products.product.shipping_policy_html' | t: link: shop.shipping_policy.url }}
+        {%- endif -%}
+      </div>
+
+    {%- when 'sku' -%}
+      <p class="product__sku no-js-hidden" id="sku-{{ section.id }}" {{ block.shopify_attributes }}>
+        <span class="visually-hidden">{{ 'products.product.sku' | t }}:</span>
+        {{ product.selected_or_first_available_variant.sku }}
+      </p>
+
+    {%- when 'barcode' -%}
+      <p class="product__barcode no-js-hidden" {{ block.shopify_attributes }}>
+        <span class="visually-hidden">{{ 'products.product.barcode' | t }}:</span>
+        {{ product.selected_or_first_available_variant.barcode }}
+      </p>
+
+    {%- when 'inventory_status' -%}
+      <p class="product__inventory no-js-hidden" id="inventory-{{ section.id }}" {{ block.shopify_attributes }}>
+        {%- if product.selected_or_first_available_variant.available -%}
+          {%- if product.selected_or_first_available_variant.inventory_management == 'shopify' and product.selected_or_first_available_variant.inventory_quantity < 10 -%}
+            <span class="inventory--low">Only {{ product.selected_or_first_available_variant.inventory_quantity }} left!</span>
+          {%- else -%}
+            <span class="inventory--in-stock">In stock</span>
+          {%- endif -%}
+        {%- else -%}
+          <span class="inventory--out-of-stock">Sold out</span>
+        {%- endif -%}
+      </p>
+
+    {%- when 'variant_picker' -%}
+      {% render 'product-variant-picker', product: product, block: block, product_form_id: product_form_id %}
+
+    {%- when 'quantity_selector' -%}
+      <div class="product-form__quantity" {{ block.shopify_attributes }}>
+        <label class="form__label" for="Quantity-{{ section.id }}">Quantity</label>
+        <quantity-input class="quantity">
+          <button class="quantity__button no-js-hidden" name="minus" type="button">
+            <span class="visually-hidden">Decrease quantity</span>
+            &minus;
+          </button>
+          <input class="quantity__input"
+              type="number"
+              name="quantity"
+              id="Quantity-{{ section.id }}"
+              min="1"
+              value="1"
+              form="{{ product_form_id }}">
+          <button class="quantity__button no-js-hidden" name="plus" type="button">
+            <span class="visually-hidden">Increase quantity</span>
+            +
+          </button>
+        </quantity-input>
+      </div>
+
+    {%- when 'buy_buttons' -%}
+      <product-form class="product-form" {{ block.shopify_attributes }}>
+        <div class="product-form__error-message-wrapper" role="alert" hidden>
+          <span class="product-form__error-message"></span>
+        </div>
+        {%- form 'product', product, id: product_form_id, class: 'form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+          <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}" disabled>
+          <div class="product-form__buttons">
+            <button
+              type="submit"
+              name="add"
+              class="product-form__submit button button--full-width {% if block.settings.show_dynamic_checkout %}button--secondary{% else %}button--primary{% endif %}"
+              {% if product.selected_or_first_available_variant.available == false %}disabled{% endif %}
+            >
+              <span>
+                {%- if product.selected_or_first_available_variant.available -%}
+                  Add to cart
+                {%- else -%}
+                  Sold out
+                {%- endif -%}
+              </span>
+              <div class="loading-overlay__spinner hidden">
+                <svg aria-hidden="true" focusable="false" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
+                  <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
+                </svg>
+              </div>
+            </button>
+            {%- if block.settings.show_dynamic_checkout -%}
+              {{ form | payment_button }}
+            {%- endif -%}
+          </div>
+        {%- endform -%}
+      </product-form>
+
+    {%- when 'pickup_availability' -%}
+      <pickup-availability class="product__pickup-availabilities no-js-hidden"
+        {% if product.selected_or_first_available_variant.available and product.selected_or_first_available_variant.store_availabilities.size > 0 %}
+          available
+        {% endif %}
+        data-root-url="{{ routes.root_url }}"
+        data-variant-id="{{ product.selected_or_first_available_variant.id }}"
+        data-has-only-default-variant="{{ product.has_only_default_variant }}"
+        {{ block.shopify_attributes }}>
+        <template>
+          <pickup-availability-preview class="pickup-availability-preview">
+            {{- 'icon-unavailable.svg' | inline_asset_content -}}
+            <div class="pickup-availability-info">
+              <p class="caption-large">Couldn't load pickup availability</p>
+              <button class="pickup-availability-button link link--text underlined-link">Refresh</button>
+            </div>
+          </pickup-availability-preview>
+        </template>
+      </pickup-availability>
+      <script src="{{ 'pickup-availability.js' | asset_url }}" defer="defer"></script>
+
+    {%- when 'description' -%}
+      {%- if product.description != blank -%}
+        <div class="product__description rte" {{ block.shopify_attributes }}>
+          {{ product.description }}
+        </div>
+      {%- endif -%}
+
+    {%- when 'collapsible_tab' -%}
+      <div class="product__accordion accordion" {{ block.shopify_attributes }}>
+        <details id="Details-{{ block.id }}-{{ section.id }}">
+          <summary>
+            <div class="summary__title">
+              {%- if block.settings.icon != 'none' -%}
+                {% render 'icon-accordion', icon: block.settings.icon %}
+              {%- endif -%}
+              <h2 class="h4 accordion__title">{{ block.settings.heading | default: block.settings.page.title }}</h2>
+            </div>
+            {{- 'icon-caret.svg' | inline_asset_content -}}
+          </summary>
+          <div class="accordion__content rte" id="ProductAccordion-{{ block.id }}-{{ section.id }}">
+            {{ block.settings.content }}
+            {{ block.settings.page.content }}
+          </div>
+        </details>
+      </div>
+
+    {%- when 'share' -%}
+      <share-button id="Share-{{ section.id }}" class="share-button" {{ block.shopify_attributes }}>
+        <button class="share-button__button hidden">
+          {{- 'icon-share.svg' | inline_asset_content -}}
+          Share
+        </button>
+        <details id="Details-{{ block.id }}-{{ section.id }}">
+          <summary class="share-button__button">
+            {{- 'icon-share.svg' | inline_asset_content -}}
+            Share
+          </summary>
+          <div id="Product-share-{{ section.id }}" class="share-button__fallback motion-reduce">
+            <div class="field">
+              <span id="ShareMessage-{{ section.id }}" class="share-button__message hidden" role="status">
+                Link copied to clipboard
+              </span>
+              <input type="text"
+                    class="field__input"
+                    id="url"
+                    value="{{ shop.url | append: product.url }}"
+                    placeholder="Link"
+                    onclick="this.select();"
+                    readonly
+              >
+              <label class="field__label" for="url">Link</label>
+            </div>
+            <button class="share-button__close hidden no-js-hidden">
+              {{- 'icon-close.svg' | inline_asset_content -}}
+            </button>
+          </div>
+        </details>
+      </share-button>
+
+    {%- when 'custom_liquid' -%}
+      {{ block.settings.custom_liquid }}
+
+  {%- endcase -%}
+{%- endfor -%}

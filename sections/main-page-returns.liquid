@@ -1,0 +1,48 @@
+<div class="page-width page-width--narrow" style="padding: 5rem 0;">
+  <h1 class="main-page-title page-title h0 center">{{ page.title | escape }}</h1>
+  
+  {%- if page.content != blank -%}
+    <div class="rte center" style="margin-bottom: 4rem;">{{ page.content }}</div>
+  {%- endif -%}
+
+  <div class="app-integration-area">
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+        {%- when '@app' -%}
+          {% render block %}
+        {%- when 'custom_liquid' -%}
+          <div class="custom-liquid" {{ block.shopify_attributes }}>
+            {{ block.settings.custom_liquid }}
+          </div>
+        {%- when 'contact_button' -%}
+          <div class="center" style="margin-top: 3rem;" {{ block.shopify_attributes }}>
+            <a href="{{ block.settings.link }}" class="button">{{ block.settings.label }}</a>
+          </div>
+      {%- endcase -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Returns Portal",
+  "blocks": [
+    { "type": "@app" },
+    {
+      "type": "contact_button",
+      "name": "Contact button",
+      "settings": [
+        { "type": "text", "id": "label", "default": "Contact Support", "label": "Button label" },
+        { "type": "url", "id": "link", "label": "Button link" }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        { "type": "liquid", "id": "custom_liquid", "label": "Custom Liquid" }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,36 @@
+<div class="page-width page-width--narrow" style="padding: 5rem 0;">
+  <h1 class="main-page-title page-title h0 center">{{ page.title | escape }}</h1>
+  
+  {%- if page.content != blank -%}
+    <div class="rte center" style="margin-bottom: 4rem;">{{ page.content }}</div>
+  {%- endif -%}
+
+  <div class="app-integration-area">
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+        {%- when '@app' -%}
+          {% render block %}
+        {%- when 'custom_liquid' -%}
+          <div class="custom-liquid" {{ block.shopify_attributes }}>
+            {{ block.settings.custom_liquid }}
+          </div>
+      {%- endcase -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Track Order",
+  "blocks": [
+    { "type": "@app" },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        { "type": "liquid", "id": "custom_liquid", "label": "Custom Liquid" }
+      ]
+    }
+  ]
+}
+{% endschema %}

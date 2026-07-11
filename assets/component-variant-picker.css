@@ -1,0 +1,145 @@
+/* Variant Pills (Buttons) */
+.variant-pills {
+  margin: 0;
+  padding: 0;
+  border: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.variant-pills input[type='radio'] + label {
+  border: 1px solid rgba(var(--color-foreground), 0.2);
+  background-color: transparent;
+  color: rgb(var(--color-foreground));
+  border-radius: 2px;
+  padding: 1rem 2rem;
+  font-size: 1.4rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.variant-pills input[type='radio']:checked + label {
+  background-color: rgb(var(--color-foreground));
+  color: rgb(var(--color-background));
+  border-color: rgb(var(--color-foreground));
+}
+
+/* Sold Out & Disabled Button States */
+.variant-pills input[type='radio'].is-disabled + label {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background-color: rgba(var(--color-foreground), 0.05);
+}
+
+.variant-pills input[type='radio'].is-sold-out + label {
+  opacity: 0.7;
+}
+
+.variant-pills input[type='radio'].is-sold-out + label::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background-color: rgb(var(--color-foreground));
+  transform: translateY(-50%) rotate(-15deg);
+  opacity: 0.5;
+  pointer-events: none;
+}
+.variant-pills input[type='radio']:checked.is-sold-out + label::before {
+  background-color: rgb(var(--color-background));
+  opacity: 0.8;
+}
+
+/* Swatches */
+.variant-swatches {
+  gap: 1.5rem;
+}
+
+.swatch-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.swatch-wrapper input[type='radio'] + label {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  width: 3.6rem;
+  height: 3.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.swatch-wrapper input[type='radio']:checked + label {
+  border-color: rgb(var(--color-foreground));
+  transform: scale(1.1);
+}
+
+.swatch {
+  display: block;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1);
+  background-color: #ddd; /* Fallback */
+}
+
+/* Swatch Disabled & Sold Out States */
+.swatch-wrapper.is-disabled label {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.swatch-wrapper.is-disabled input[type='radio']:checked + label {
+  border-color: rgba(var(--color-foreground), 0.3);
+}
+
+.swatch-wrapper.is-sold-out label::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3.4rem;
+  height: 2px;
+  background-color: rgba(var(--color-foreground), 0.8);
+  transform: translate(-50%, -50%) rotate(-45deg);
+  pointer-events: none;
+}
+
+/* Dropdown */
+.product-form__input--dropdown .select {
+  position: relative;
+  max-width: 30rem;
+}
+
+.product-form__input--dropdown .select__select {
+  width: 100%;
+  padding: 1.2rem 4rem 1.2rem 1.5rem;
+  border: 1px solid rgba(var(--color-foreground), 0.2);
+  background-color: transparent;
+  border-radius: 2px;
+  font-size: 1.4rem;
+  color: rgb(var(--color-foreground));
+  appearance: none;
+  cursor: pointer;
+}
+
+.product-form__input--dropdown .select svg {
+  position: absolute;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.2rem;
+  pointer-events: none;
+}
+
+/* Responsive Patch: Ensure pills wrap on 360px mobile */
+.variant-picker__options { display: flex; flex-wrap: wrap; gap: 1rem; }

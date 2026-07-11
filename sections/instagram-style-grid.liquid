@@ -1,0 +1,279 @@
+<style>
+  .instagram-grid__wrapper {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+  }
+  @media screen and (min-width: 750px) {
+    .instagram-grid__wrapper {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media screen and (min-width: 990px) {
+    .instagram-grid__wrapper {
+      grid-template-columns: repeat(6, 1fr);
+    }
+  }
+  
+  .instagram-grid__item {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: #e6e6e6;
+  }
+  
+  .instagram-grid__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+  
+  .instagram-grid__overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    text-decoration: none;
+    z-index: 2;
+  }
+  
+  .instagram-grid__item:hover .instagram-grid__overlay {
+    opacity: 1;
+  }
+  .instagram-grid__item:hover .instagram-grid__image {
+    transform: scale(1.05);
+  }
+  
+  .instagram-grid__icons {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  
+  .instagram-grid__icon-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: bold;
+    font-size: 1.4rem;
+  }
+  
+  .instagram-grid__icon-group svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+
+  .instagram-grid__caption {
+    padding: 0 2rem;
+    text-align: center;
+    font-size: 1.2rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>
+
+<div class="color-{{ section.settings.color_scheme }} gradient">
+  <div class="{% if section.settings.full_width %}page-width--full{% else %}page-width{% endif %} section-{{ section.id }}-padding" style="padding-top: {{ section.settings.padding_top }}px; padding-bottom: {{ section.settings.padding_bottom }}px;">
+    {%- if section.settings.title != blank -%}
+      <div class="center" style="margin-bottom: 3rem;">
+        <h2 class="{{ section.settings.heading_size }}">{{ section.settings.title | escape }}</h2>
+      </div>
+    {%- endif -%}
+
+    <div class="instagram-grid__wrapper">
+      {%- for block in section.blocks -%}
+        <div class="instagram-grid__item" {{ block.shopify_attributes }}>
+          {%- if block.settings.image != blank -%}
+            <img
+              srcset="{%- if block.settings.image.width >= 375 -%}{{ block.settings.image | image_url: width: 375 }} 375w,{%- endif -%}
+                {%- if block.settings.image.width >= 750 -%}{{ block.settings.image | image_url: width: 750 }} 750w,{%- endif -%}
+                {{ block.settings.image | image_url }} {{ block.settings.image.width }}w"
+              src="{{ block.settings.image | image_url: width: 750 }}"
+              sizes="(min-width: 990px) 16vw, (min-width: 750px) 33vw, 50vw"
+              alt="{{ block.settings.alt_text | escape | default: block.settings.image.alt }}"
+              loading="lazy"
+              width="{{ block.settings.image.width }}"
+              height="{{ block.settings.image.height }}"
+              class="instagram-grid__image"
+            >
+          {%- else -%}
+            {{ 'image' | placeholder_svg_tag: 'instagram-grid__image placeholder-svg' }}
+          {%- endif -%}
+
+          {%- assign item_link = block.settings.link -%}
+          {%- if block.settings.product != blank -%}
+            {%- assign item_link = block.settings.product.url -%}
+          {%- endif -%}
+
+          {%- if item_link != blank -%}
+            <a href="{{ item_link }}" class="instagram-grid__overlay" aria-label="View post">
+          {%- else -%}
+            <div class="instagram-grid__overlay">
+          {%- endif -%}
+            
+            <div class="instagram-grid__icons">
+              <div class="instagram-grid__icon-group">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <span>{{ 'now' | date: "%S" | plus: 150 }}</span>
+              </div>
+              <div class="instagram-grid__icon-group">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18z"/></svg>
+                <span>{{ 'now' | date: "%S" | divided_by: 2 }}</span>
+              </div>
+            </div>
+            
+            {%- if block.settings.caption != blank -%}
+              <div class="instagram-grid__caption">{{ block.settings.caption | escape }}</div>
+            {%- endif -%}
+
+          {%- if item_link != blank -%}
+            </a>
+          {%- else -%}
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+    
+    {%- if section.settings.button_label != blank -%}
+      <div class="center" style="margin-top: 3rem;">
+        <a href="{{ section.settings.button_link }}" class="button button--primary">{{ section.settings.button_label | escape }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Instagram Style Grid",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Join the Community"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "options": [
+        { "value": "h2", "label": "t:sections.all.heading_size.options__1.label" },
+        { "value": "h1", "label": "t:sections.all.heading_size.options__2.label" },
+        { "value": "h0", "label": "t:sections.all.heading_size.options__3.label" }
+      ],
+      "default": "h1",
+      "label": "t:sections.all.heading_size.label"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Follow @noirdistrict"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Make section full width",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 36
+    }
+  ],
+  "max_blocks": 12,
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "alt_text",
+          "label": "Alt text"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Linked Product",
+          "info": "Overrides the link setting above if selected."
+        },
+        {
+          "type": "textarea",
+          "id": "caption",
+          "label": "Hover Caption"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Instagram Style Grid",
+      "blocks": [
+        { "type": "image" },
+        { "type": "image" },
+        { "type": "image" },
+        { "type": "image" },
+        { "type": "image" },
+        { "type": "image" }
+      ]
+    }
+  ]
+}
+{% endschema %}

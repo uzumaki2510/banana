@@ -1,0 +1,400 @@
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+{{ 'component-slider.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  .tabbed-collection__header {
+    display: flex;
+    justify-content: {% if section.settings.tab_alignment == 'center' %}center{% elsif section.settings.tab_alignment == 'right' %}flex-end{% else %}flex-start{% endif %};
+    margin-bottom: 3rem;
+  }
+
+  .tabbed-collection__tabs {
+    display: flex;
+    gap: 1.5rem;
+    position: relative;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabbed-collection__tabs::-webkit-scrollbar { display: none; }
+
+  .tabbed-collection__tab {
+    background: transparent;
+    border: none;
+    font-size: 1.6rem;
+    cursor: pointer;
+    padding: 1rem 2rem;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+  }
+
+  {%- if section.settings.tab_style == 'pills' -%}
+    .tabbed-collection__tab {
+      border-radius: 4rem;
+      background: rgba(var(--color-foreground), 0.05);
+    }
+    .tabbed-collection__tab[aria-selected="true"] {
+      background: rgb(var(--color-foreground));
+      color: rgb(var(--color-background));
+    }
+  {%- elsif section.settings.tab_style == 'underline' -%}
+    .tabbed-collection__tab {
+      padding: 1rem 0;
+      margin: 0 1.5rem;
+      position: relative;
+    }
+    .tabbed-collection__tab::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; width: 100%; height: 2px;
+      background: rgb(var(--color-foreground));
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.3s ease;
+    }
+    .tabbed-collection__tab[aria-selected="true"]::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+  {%- else -%}
+    .tabbed-collection__tab {
+      border: 1px solid rgb(var(--color-foreground));
+    }
+    .tabbed-collection__tab[aria-selected="true"] {
+      background: rgb(var(--color-foreground));
+      color: rgb(var(--color-background));
+    }
+  {%- endif -%}
+
+  @media screen and (max-width: 749px) {
+    {%- if section.settings.mobile_dropdown -%}
+      .tabbed-collection__tabs {
+        flex-direction: column;
+        width: 100%;
+        gap: 0;
+      }
+      .tabbed-collection__tab {
+        display: none;
+        width: 100%;
+        text-align: left;
+        border: 1px solid rgba(var(--color-foreground), 0.1);
+        margin: 0;
+      }
+      .tabbed-collection__tab[aria-selected="true"] {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .tabbed-collection__tabs.is-open .tabbed-collection__tab {
+        display: block;
+      }
+    {%- endif -%}
+  }
+
+  .tabbed-collection__panel {
+    display: none;
+    animation: fadeIn 0.5s ease;
+  }
+  .tabbed-collection__panel[aria-hidden="false"] {
+    display: block;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(1rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }} isolate gradient">
+  <tabbed-collection class="collection section-{{ section.id }}-padding page-width block">
+    
+    <div class="tabbed-collection__header">
+      <div class="tabbed-collection__tabs" role="tablist">
+        {%- for block in section.blocks -%}
+          {%- assign title = block.settings.tab_label | default: block.settings.collection.title | default: 'Collection' -%}
+          <button class="tabbed-collection__tab" 
+                  role="tab" 
+                  aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" 
+                  aria-controls="Panel-{{ section.id }}-{{ block.id }}"
+                  data-index="{{ forloop.index0 }}"
+                  {{ block.shopify_attributes }}>
+            {{ title }}
+            {%- if section.settings.mobile_dropdown and forloop.first -%}
+              <span class="svg-wrapper large-up-hide medium-hide">{{- 'icon-caret.svg' | inline_asset_content -}}</span>
+            {%- endif -%}
+          </button>
+        {%- endfor -%}
+      </div>
+    </div>
+
+    <div class="tabbed-collection__content">
+      {%- for block in section.blocks -%}
+        <div class="tabbed-collection__panel" 
+             id="Panel-{{ section.id }}-{{ block.id }}" 
+             role="tabpanel" 
+             aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
+          
+          {%- if forloop.first -%}
+            {%- render 'tab-content', block: block, section: section -%}
+          {%- else -%}
+            <template data-tab-template>
+              {%- render 'tab-content', block: block, section: section -%}
+            </template>
+          {%- endif -%}
+
+        </div>
+      {%- endfor -%}
+    </div>
+
+  </tabbed-collection>
+</div>
+
+<script>
+  if (!customElements.get('tabbed-collection')) {
+    class TabbedCollection extends HTMLElement {
+      constructor() {
+        super();
+        this.tabs = Array.from(this.querySelectorAll('[role="tab"]'));
+        this.panels = Array.from(this.querySelectorAll('[role="tabpanel"]'));
+        this.tabContainer = this.querySelector('.tabbed-collection__tabs');
+        this.isMobileDropdown = {{ section.settings.mobile_dropdown | json }};
+        
+        this.tabs.forEach((tab, index) => {
+          tab.addEventListener('click', (e) => this.onTabClick(e, index));
+        });
+      }
+
+      onTabClick(e, index) {
+        if (this.isMobileDropdown && window.innerWidth < 750) {
+          if (!this.tabContainer.classList.contains('is-open')) {
+            this.tabContainer.classList.add('is-open');
+            e.preventDefault();
+            return;
+          } else {
+            this.tabContainer.classList.remove('is-open');
+            // Re-order DOM to make clicked tab first
+            this.tabContainer.insertBefore(this.tabs[index], this.tabContainer.firstChild);
+          }
+        }
+
+        this.switchTab(index);
+      }
+
+      switchTab(index) {
+        this.tabs.forEach((tab, i) => {
+          const isSelected = i === index;
+          tab.setAttribute('aria-selected', isSelected);
+          if (this.isMobileDropdown && window.innerWidth < 750) {
+            const caret = tab.querySelector('.svg-wrapper');
+            if (isSelected && !caret) {
+              tab.insertAdjacentHTML('beforeend', '<span class="svg-wrapper large-up-hide medium-hide"><svg viewBox="0 0 10 6"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.354.646a.5.5 0 00-.708 0L5 4.293 1.354.646a.5.5 0 00-.708.708l4 4a.5.5 0 00.708 0l4-4a.5.5 0 000-.708z" fill="currentColor"></path></svg></span>');
+            } else if (!isSelected && caret) {
+              caret.remove();
+            }
+          }
+        });
+
+        this.panels.forEach((panel, i) => {
+          if (i === index) {
+            panel.setAttribute('aria-hidden', 'false');
+            this.loadTemplate(panel);
+          } else {
+            panel.setAttribute('aria-hidden', 'true');
+          }
+        });
+      }
+
+      loadTemplate(panel) {
+        const template = panel.querySelector('template[data-tab-template]');
+        if (template) {
+          panel.appendChild(template.content.cloneNode(true));
+          template.remove();
+        }
+      }
+    }
+    customElements.define('tabbed-collection', TabbedCollection);
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Tabbed collection",
+  "tag": "section",
+  "class": "section",
+  "max_blocks": 5,
+  "settings": [
+    {
+      "type": "select",
+      "id": "tab_style",
+      "label": "Tab style",
+      "options": [
+        { "value": "underline", "label": "Underline" },
+        { "value": "pills", "label": "Pills" },
+        { "value": "buttons", "label": "Buttons" }
+      ],
+      "default": "pills"
+    },
+    {
+      "type": "select",
+      "id": "tab_alignment",
+      "label": "Tab alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_dropdown",
+      "label": "Use dropdown tabs on mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Grid Settings"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 4,
+      "label": "Maximum products per tab"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 4,
+      "label": "Number of columns on desktop"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Number of columns on mobile",
+      "options": [
+        { "value": "1", "label": "1 column" },
+        { "value": "2", "label": "2 columns" }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "checkbox",
+      "id": "swipe_on_mobile",
+      "default": true,
+      "label": "Enable swipe on mobile"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_desktop_slider",
+      "label": "Enable carousel on desktop",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Product Cards"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "options": [
+        { "value": "adapt", "label": "Adapt to image" },
+        { "value": "portrait", "label": "Portrait" },
+        { "value": "square", "label": "Square" }
+      ],
+      "default": "portrait",
+      "label": "Image ratio"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_secondary_image",
+      "default": true,
+      "label": "Show second image on hover"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_quick_add",
+      "default": true,
+      "label": "Enable quick add button"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Collection Tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "tab_label",
+          "label": "Tab label",
+          "info": "Leave blank to use collection title"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "text",
+          "id": "view_all_label",
+          "label": "View All button label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Tabbed collection",
+      "blocks": [
+        { "type": "tab" },
+        { "type": "tab" }
+      ]
+    }
+  ]
+}
+{% endschema %}

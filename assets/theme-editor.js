@@ -5,17 +5,28 @@ function hideProductModal() {
 
 document.addEventListener('shopify:block:select', function (event) {
   hideProductModal();
-  const blockSelectedIsSlide = event.target.classList.contains('slideshow__slide');
-  if (!blockSelectedIsSlide) return;
+  
+  // Handle Slideshow
+  if (event.target.classList.contains('slideshow__slide')) {
+    const parentSlideshowComponent = event.target.closest('slideshow-component');
+    if (parentSlideshowComponent) {
+      parentSlideshowComponent.pause();
+      setTimeout(function () {
+        parentSlideshowComponent.slider.scrollTo({
+          left: event.target.offsetLeft,
+        });
+      }, 200);
+    }
+  }
 
-  const parentSlideshowComponent = event.target.closest('slideshow-component');
-  parentSlideshowComponent.pause();
-
-  setTimeout(function () {
-    parentSlideshowComponent.slider.scrollTo({
-      left: event.target.offsetLeft,
-    });
-  }, 200);
+  // Handle Tabbed Collection
+  if (event.target.classList.contains('tabbed-collection__tab')) {
+    const parentTabbedComponent = event.target.closest('tabbed-collection');
+    if (parentTabbedComponent && parentTabbedComponent.setActiveTab) {
+      const index = parseInt(event.target.dataset.tabIndex, 10);
+      parentTabbedComponent.setActiveTab(index);
+    }
+  }
 });
 
 document.addEventListener('shopify:block:deselect', function (event) {

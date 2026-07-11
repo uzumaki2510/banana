@@ -3610,3 +3610,140 @@ details-disclosure > details {
     transform: translateX(100%) scaleX(0);
   }
 }
+
+/* Global Responsive Patches */
+@media screen and (max-width: 749px) {
+  /* Prevent horizontal overflow on mobile */
+  html, body { overflow-x: hidden; }
+  
+  /* Ensure size charts scroll horizontally */
+  .size-chart-modal__content table { display: block; overflow-x: auto; white-space: nowrap; }
+  
+  /* Accessible touch targets */
+  button, .button, [role="button"] { min-height: 44px; min-width: 44px; }
+}
+
+@media screen and (min-width: 1440px) {
+  /* Widescreen constraints */
+  .page-width { max-width: 1400px; margin: 0 auto; }
+}
+
+/* Responsive Grid Global Framework */
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* Mobile Default (1 or 2 columns) */
+@media screen and (max-width: 749px) {
+  .grid--1-col-mobile .grid__item { width: calc(100% - var(--grid-mobile-horizontal-spacing, 10px)); }
+  .grid--2-col-mobile .grid__item { width: calc(50% - var(--grid-mobile-horizontal-spacing, 10px) / 2); }
+  .grid { gap: var(--grid-mobile-vertical-spacing, 10px) var(--grid-mobile-horizontal-spacing, 10px); }
+}
+
+/* Tablet (2 or 3 columns) */
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .grid--2-col-tablet .grid__item { width: calc(50% - var(--grid-desktop-horizontal-spacing, 20px) / 2); }
+  .grid--3-col-tablet .grid__item { width: calc(33.33% - var(--grid-desktop-horizontal-spacing, 20px) * 2 / 3); }
+}
+
+/* Desktop (3, 4, 5 columns) */
+@media screen and (min-width: 990px) {
+  .grid { gap: var(--grid-desktop-vertical-spacing, 20px) var(--grid-desktop-horizontal-spacing, 20px); }
+  .grid--3-col-desktop .grid__item { width: calc(33.33% - var(--grid-desktop-horizontal-spacing, 20px) * 2 / 3); }
+  .grid--4-col-desktop .grid__item { width: calc(25% - var(--grid-desktop-horizontal-spacing, 20px) * 3 / 4); }
+  .grid--5-col-desktop .grid__item { width: calc(20% - var(--grid-desktop-horizontal-spacing, 20px) * 4 / 5); }
+}
+
+/* Mobile Sliders and Swiping */
+.slider-mobile-gutter {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+.slider-mobile-gutter::-webkit-scrollbar { display: none; }
+.slider-mobile-gutter .grid__item {
+  scroll-snap-align: center;
+  flex-shrink: 0;
+}
+
+/* Make sticky add-to-cart optional on mobile */
+@media screen and (max-width: 749px) {
+  .product-form__buttons--sticky-mobile {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    background: rgb(var(--color-background));
+    padding: 1rem;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+  }
+}
+
+/* WCAG 2.1 AA Accessibility Patches */
+
+/* Skip to content link */
+.skip-to-content-link:focus {
+  z-index: 9999;
+  transition: none;
+  background-color: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+  padding: 1rem;
+  top: 0;
+  left: 0;
+  transform: translateY(0);
+}
+
+/* Visually Hidden - Accessible hiding technique */
+.visually-hidden {
+  position: absolute !important;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip: rect(0 0 0 0);
+  word-wrap: normal !important;
+}
+.visually-hidden--inline {
+  margin: 0;
+  height: 1em;
+}
+
+/* Visible Focus States */
+*:focus-visible {
+  outline: 0.2rem solid rgb(var(--color-foreground));
+  outline-offset: 0.3rem;
+  box-shadow: 0 0 0 0.3rem rgb(var(--color-background)),
+    0 0 0.5rem 0.4rem rgba(var(--color-foreground), 0.3);
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Accessible Forms */
+.field--with-error .field__input {
+  border-color: #d20000;
+  box-shadow: 0 0 0 1px #d20000;
+}
+.form__message {
+  color: #d20000;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}

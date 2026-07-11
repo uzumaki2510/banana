@@ -1,0 +1,640 @@
+<style>
+  .testimonials__grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 2rem;
+    padding-bottom: 2rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .testimonials__grid::-webkit-scrollbar { display: none; }
+  @media screen and (min-width: 750px) {
+    .testimonials__grid {
+      {% if section.settings.layout == 'grid' %}
+        flex-wrap: wrap;
+        overflow-x: visible;
+        scroll-snap-type: none;
+      {% endif %}
+    }
+  }
+
+  .testimonial-card {
+    flex: 0 0 85vw;
+    scroll-snap-align: start;
+    background: rgb(var(--color-background));
+    border: 1px solid rgba(var(--color-foreground), 0.1);
+    padding: 3rem 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  @media screen and (min-width: 750px) {
+    .testimonial-card {
+      flex: 0 0 calc((100% - (2rem * {{ section.settings.columns_desktop | minus: 1 }})) / {{ section.settings.columns_desktop }});
+    }
+  }
+
+  .testimonial-card__stars {
+    color: #000;
+    margin-bottom: 1.5rem;
+    display: flex;
+    gap: 4px;
+  }
+  .testimonial-card__stars svg { width: 16px; height: 16px; fill: currentColor; }
+  
+  .testimonial-card__text {
+    font-size: calc(var(--font-body-scale) * 1.6rem);
+    line-height: 1.6;
+    margin-bottom: 3rem;
+  }
+  
+  .testimonial-card__author {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  
+  .testimonial-card__author-image {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  
+  .testimonial-card__author-info h4 {
+    margin: 0 0 0.5rem;
+    font-size: 1.4rem;
+  }
+  
+  .testimonial-card__verified {
+    font-size: 1.2rem;
+    color: rgba(var(--color-foreground), 0.6);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .testimonial-card__verified svg { width: 12px; height: 12px; fill: currentColor; }
+
+  .testimonial-card__product {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(var(--color-foreground), 0.1);
+    font-size: 1.2rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1rem;
+  }
+  .testimonial-card__product a {
+    color: inherit;
+    text-decoration: none;
+    font-weight: bold;
+  }
+  .testimonial-card__product a:hover {
+    text-decoration: underline;
+  }
+</style>
+
+{% render 'section-style-manager', section: section %}
+
+
+<div class="color-{{ section.settings.color_scheme }} gradient {{ section_classes }}">
+  <div class="page-width section-{{ section.id }}-padding" style="padding-top: {{ section.settings.padding_top }}px; padding-bottom: {{ section.settings.padding_bottom }}px;">
+    
+    <div class="center" style="margin-bottom: 4rem;">
+      {%- if section.settings.title != blank -%}
+        <h2 class="{{ section.settings.heading_size }}">{{ section.settings.title | escape }}</h2>
+      {%- endif -%}
+      {%- if section.settings.description != blank -%}
+        <div class="rte">{{ section.settings.description }}</div>
+      {%- endif -%}
+    </div>
+
+    <div class="testimonials__grid">
+      {%- for block in section.blocks -%}
+        <div class="testimonial-card" {{ block.shopify_attributes }}>
+          <div>
+            <div class="testimonial-card__stars">
+              {%- for i in (1..block.settings.rating) -%}
+                <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              {%- endfor -%}
+            </div>
+            {%- if block.settings.review_text != blank -%}
+              <div class="testimonial-card__text">"{{ block.settings.review_text | escape }}"</div>
+            {%- endif -%}
+          </div>
+          
+          <div>
+            <div class="testimonial-card__author">
+              {%- if block.settings.customer_image != blank -%}
+                <img src="{{ block.settings.customer_image | image_url: width: 100 }}" alt="{{ block.settings.customer_name | escape }}" class="testimonial-card__author-image" loading="lazy" width="50" height="50">
+              {%- endif -%}
+              <div class="testimonial-card__author-info">
+                {%- if block.settings.customer_name != blank -%}
+                  <h4>{{ block.settings.customer_name | escape }}</h4>
+                {%- endif -%}
+                {%- if block.settings.verified_buyer_text != blank -%}
+                  <div class="testimonial-card__verified">
+                    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                    {{ block.settings.verified_buyer_text | escape }}
+                  </div>
+                {%- endif -%}
+              </div>
+            </div>
+
+            {%- if block.settings.product != blank -%}
+              <div class="testimonial-card__product">
+                {{ block.settings.product_purchased_label | escape }} <a href="{{ block.settings.product.url }}">{{ block.settings.product.title }}</a>
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Testimonials",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "What Our Customers Are Saying"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Real People. Real Fits. Real Opinions.</p>"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "options": [
+        {
+          "value": "h2",
+          "label": "t:sections.all.heading_size.options__1.label"
+        },
+        {
+          "value": "h1",
+          "label": "t:sections.all.heading_size.options__2.label"
+        },
+        {
+          "value": "h0",
+          "label": "t:sections.all.heading_size.options__3.label"
+        }
+      ],
+      "default": "h1",
+      "label": "t:sections.all.heading_size.label"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3,
+      "label": "Columns on desktop"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 36
+    },
+    {
+      "type": "header",
+      "content": "Layout (Standard)"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Desktop layout",
+      "options": [
+        {
+          "value": "full",
+          "label": "Full width"
+        },
+        {
+          "value": "page",
+          "label": "Page width"
+        },
+        {
+          "value": "narrow",
+          "label": "Narrow width"
+        },
+        {
+          "value": "custom",
+          "label": "Custom width"
+        }
+      ],
+      "default": "page"
+    },
+    {
+      "type": "number",
+      "id": "desktop_max_width",
+      "label": "Custom content width (px)"
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Mobile layout",
+      "options": [
+        {
+          "value": "edge",
+          "label": "Edge-to-edge"
+        },
+        {
+          "value": "contained",
+          "label": "Contained"
+        }
+      ],
+      "default": "contained"
+    },
+    {
+      "type": "header",
+      "content": "Desktop Controls"
+    },
+    {
+      "type": "range",
+      "id": "desktop_padding_top",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "default": 40,
+      "unit": "px",
+      "label": "Top padding"
+    },
+    {
+      "type": "range",
+      "id": "desktop_padding_bottom",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "default": 40,
+      "unit": "px",
+      "label": "Bottom padding"
+    },
+    {
+      "type": "range",
+      "id": "desktop_margin_top",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "default": 0,
+      "unit": "px",
+      "label": "Top margin"
+    },
+    {
+      "type": "range",
+      "id": "desktop_margin_bottom",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "default": 0,
+      "unit": "px",
+      "label": "Bottom margin"
+    },
+    {
+      "type": "select",
+      "id": "desktop_content_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "desktop_content_position",
+      "label": "Content position",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "Start"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "flex-end",
+          "label": "End"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "checkbox",
+      "id": "desktop_visibility",
+      "label": "Visible on desktop",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Tablet Controls"
+    },
+    {
+      "type": "checkbox",
+      "id": "tablet_visibility",
+      "label": "Visible on tablet",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Mobile Controls"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 20,
+      "unit": "px",
+      "label": "Top padding"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 20,
+      "unit": "px",
+      "label": "Bottom padding"
+    },
+    {
+      "type": "range",
+      "id": "mobile_margin_top",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 0,
+      "unit": "px",
+      "label": "Top margin"
+    },
+    {
+      "type": "range",
+      "id": "mobile_margin_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 0,
+      "unit": "px",
+      "label": "Bottom margin"
+    },
+    {
+      "type": "select",
+      "id": "mobile_content_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_visibility",
+      "label": "Visible on mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "color",
+      "id": "custom_bg",
+      "label": "Custom section background"
+    },
+    {
+      "type": "color_background",
+      "id": "custom_gradient",
+      "label": "Custom gradient"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_animation",
+      "label": "Enable animation",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "animation_type",
+      "label": "Animation type",
+      "options": [
+        {
+          "value": "fade",
+          "label": "Fade"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade up"
+        },
+        {
+          "value": "slide_up",
+          "label": "Slide up"
+        },
+        {
+          "value": "slide_left",
+          "label": "Slide left"
+        },
+        {
+          "value": "slide_right",
+          "label": "Slide right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom"
+        }
+      ],
+      "default": "fade_up"
+    },
+    {
+      "type": "range",
+      "id": "animation_speed",
+      "min": 100,
+      "max": 2000,
+      "step": 100,
+      "default": 600,
+      "unit": "ms",
+      "label": "Animation speed"
+    },
+    {
+      "type": "range",
+      "id": "animation_delay",
+      "min": 0,
+      "max": 1000,
+      "step": 100,
+      "default": 0,
+      "unit": "ms",
+      "label": "Animation delay"
+    },
+    {
+      "type": "checkbox",
+      "id": "stagger_blocks",
+      "label": "Stagger blocks",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "respect_reduced_motion",
+      "label": "Respect reduced motion",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Advanced"
+    },
+    {
+      "type": "text",
+      "id": "custom_class",
+      "label": "Custom section class"
+    },
+    {
+      "type": "text",
+      "id": "section_id",
+      "label": "Section anchor ID"
+    },
+    {
+      "type": "checkbox",
+      "id": "overflow_hidden",
+      "label": "Hide overflow",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_when_empty",
+      "label": "Hide section when empty",
+      "default": false
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        {
+          "type": "text",
+          "id": "customer_name",
+          "label": "Customer name",
+          "default": "John D."
+        },
+        {
+          "type": "image_picker",
+          "id": "customer_image",
+          "label": "Customer image"
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5,
+          "label": "Rating"
+        },
+        {
+          "type": "textarea",
+          "id": "review_text",
+          "label": "Review text",
+          "default": "The fit and quality are exceptional. This is exactly what I've been looking for."
+        },
+        {
+          "type": "text",
+          "id": "verified_buyer_text",
+          "label": "Verified buyer text",
+          "default": "Verified Buyer"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product purchased"
+        },
+        {
+          "type": "text",
+          "id": "product_purchased_label",
+          "label": "Product label",
+          "default": "Purchased:"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonials",
+      "blocks": [
+        {
+          "type": "review"
+        },
+        {
+          "type": "review"
+        },
+        {
+          "type": "review"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

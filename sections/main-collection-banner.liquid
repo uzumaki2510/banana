@@ -1,77 +1,178 @@
-{% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
-{{ 'component-collection-hero.css' | asset_url | stylesheet_tag }}
-
 {%- style -%}
-  @media screen and (max-width: 749px) {
-    .collection-hero--with-image .collection-hero__inner {
-      padding-bottom: calc({{ settings.media_shadow_vertical_offset | at_least: 0 }}px + 2rem);
+  .collection-banner {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background-color: rgb(var(--color-background));
+  }
+
+  .collection-banner__media {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .collection-banner__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: {{ section.settings.image_fit }};
+    object-position: {{ section.settings.focal_point }};
+  }
+  
+  .collection-banner__overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, {{ section.settings.overlay_opacity | divided_by: 100.0 }});
+    z-index: 1;
+  }
+
+  .collection-banner__content {
+    position: relative;
+    z-index: 2;
+    padding: 4rem 2rem;
+    min-height: {{ section.settings.mobile_height }}px;
+    display: flex;
+    flex-direction: column;
+    justify-content: {{ section.settings.desktop_text_position }};
+    text-align: {{ section.settings.mobile_text_alignment }};
+  }
+
+  @media screen and (min-width: 750px) {
+    .collection-banner__content {
+      padding: 6rem 5rem;
+      min-height: {{ section.settings.desktop_height }}px;
+      text-align: {{ section.settings.desktop_text_alignment }};
     }
+  }
+
+  .collection-banner__title {
+    margin: 0;
+    color: {% if section.settings.show_collection_image %}#fff{% else %}inherit{% endif %};
+  }
+
+  .collection-banner__description {
+    margin-top: 1.5rem;
+    max-width: 80rem;
+    color: {% if section.settings.show_collection_image %}rgba(255,255,255,0.9){% else %}inherit{% endif %};
+  }
+  
+  {%- if section.settings.desktop_text_alignment == 'center' -%}
+  .collection-banner__description { margin-left: auto; margin-right: auto; }
+  {%- elsif section.settings.desktop_text_alignment == 'right' -%}
+  .collection-banner__description { margin-left: auto; }
+  {%- endif -%}
+
+  .collection-banner__breadcrumb {
+    margin-bottom: 2rem;
+    font-size: 1.3rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: {% if section.settings.show_collection_image %}rgba(255,255,255,0.7){% else %}rgba(var(--color-foreground), 0.7){% endif %};
+  }
+  .collection-banner__breadcrumb a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .collection-banner__breadcrumb a:hover {
+    text-decoration: underline;
   }
 {%- endstyle -%}
 
-<div class="collection-hero{% if section.settings.show_collection_image and collection.image %} collection-hero--with-image{% endif %} color-{{ section.settings.color_scheme }} gradient">
-  <div class="collection-hero__inner page-width {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
-    <div class="collection-hero__text-wrapper">
-      <h1 class="collection-hero__title">
-        <span class="visually-hidden">{{ 'sections.collection_template.title' | t }}: </span>
-        {{- collection.title | escape -}}
-      </h1>
+{%- liquid
+  assign show_image = false
+  if section.settings.show_collection_image
+    if section.settings.desktop_image != blank or collection.image != blank
+      assign show_image = true
+    endif
+  endif
 
-      {%- if section.settings.show_collection_description -%}
-        <div class="collection-hero__description rte">{{ collection.description }}</div>
-      {%- endif -%}
-    </div>
+  assign desktop_image = section.settings.desktop_image | default: collection.image
+  assign mobile_image = collection.metafields.custom.mobile_image | default: section.settings.mobile_image | default: desktop_image
+  
+  assign collection_title = collection.metafields.custom.banner_heading | default: collection.title
+  assign collection_description = collection.metafields.custom.banner_description | default: collection.description
+-%}
 
-    {%- if section.settings.show_collection_image and collection.image -%}
-      <div class="collection-hero__image-container media gradient">
+<div class="collection-banner color-{{ section.settings.color_scheme }}">
+  {%- if show_image -%}
+    <div class="collection-banner__media">
+      <picture>
+        {%- if section.settings.mobile_image != blank -%}
+          <source media="(max-width: 749px)" srcset="{{ mobile_image | image_url: width: 750 }}">
+        {%- endif -%}
         <img
-          srcset="
-            {%- if collection.image.width >= 165 -%}{{ collection.image | image_url: width: 165 }} 165w,{%- endif -%}
-            {%- if collection.image.width >= 360 -%}{{ collection.image | image_url: width: 360 }} 360w,{%- endif -%}
-            {%- if collection.image.width >= 535 -%}{{ collection.image | image_url: width: 535 }} 535w,{%- endif -%}
-            {%- if collection.image.width >= 750 -%}{{ collection.image | image_url: width: 750 }} 750w,{%- endif -%}
-            {%- if collection.image.width >= 1070 -%}{{ collection.image | image_url: width: 1070 }} 1070w,{%- endif -%}
-            {%- if collection.image.width >= 1500 -%}{{ collection.image | image_url: width: 1500 }} 1500w,{%- endif -%}
-            {{ collection.image | image_url }} {{ collection.image.width }}w
-          "
-          src="{{ collection.image | image_url: width: 750 }}"
-          sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 | divided_by: 2 }}px, (min-width: 750px) calc(50vw - 130px), calc(50vw - 55px)"
-          alt="{{ collection.image.alt | escape }}"
-          width="{{ collection.image.width }}"
-          height="{{ collection.image.height }}"
+          src="{{ desktop_image | image_url: width: 1920 }}"
+          loading="eager"
+          alt="{{ collection.title | escape }}"
+          width="{{ desktop_image.width }}"
+          height="{{ desktop_image.height }}"
         >
-      </div>
-    {%- endif -%}
+      </picture>
+      <div class="collection-banner__overlay"></div>
+    </div>
+  {%- endif -%}
+
+  <div class="page-width">
+    <div class="collection-banner__content">
+      
+      {%- if section.settings.show_breadcrumbs -%}
+        <nav class="collection-banner__breadcrumb" role="navigation" aria-label="breadcrumbs">
+          <a href="{{ routes.root_url }}">Home</a>
+          <span aria-hidden="true">&rsaquo;</span>
+          <span>{{ collection.title }}</span>
+        </nav>
+      {%- endif -%}
+
+      {%- if section.settings.show_title -%}
+        <h1 class="collection-banner__title h1">{{ collection_title | escape }}</h1>
+      {%- endif -%}
+
+      {%- if section.settings.show_description and collection_description != blank -%}
+        <div class="collection-banner__description rte">
+          {{ collection_description | truncatewords: section.settings.description_limit }}
+        </div>
+      {%- endif -%}
+      
+      {%- if collection.metafields.custom.promotional_text != blank -%}
+        <div class="collection-banner__promo caption-large" style="margin-top: 2rem; font-weight: bold; color: rgb(var(--color-button));">
+          {{ collection.metafields.custom.promotional_text }}
+        </div>
+      {%- endif -%}
+
+    </div>
   </div>
 </div>
 
 {% schema %}
 {
-  "name": "t:sections.main-collection-banner.name",
+  "name": "Collection banner",
   "class": "section",
   "settings": [
-    {
-      "type": "paragraph",
-      "content": "t:sections.main-collection-banner.settings.paragraph.content"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_collection_description",
-      "default": true,
-      "label": "t:sections.main-collection-banner.settings.show_collection_description.label"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_collection_image",
-      "default": false,
-      "label": "t:sections.main-collection-banner.settings.show_collection_image.label"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
-      "default": "scheme-1"
-    }
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "checkbox", "id": "show_title", "default": true, "label": "Show collection title" },
+    { "type": "checkbox", "id": "show_description", "default": true, "label": "Show collection description" },
+    { "type": "number", "id": "description_limit", "default": 50, "label": "Description limit (words)" },
+    { "type": "checkbox", "id": "show_breadcrumbs", "default": true, "label": "Show breadcrumbs" },
+    
+    { "type": "header", "content": "Media" },
+    { "type": "checkbox", "id": "show_collection_image", "default": true, "label": "Show collection image" },
+    { "type": "image_picker", "id": "desktop_image", "label": "Custom desktop image", "info": "Overrides the default collection image" },
+    { "type": "image_picker", "id": "mobile_image", "label": "Custom mobile image" },
+    { "type": "range", "id": "overlay_opacity", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Overlay opacity", "default": 20 },
+    { "type": "select", "id": "image_fit", "options": [ { "value": "cover", "label": "Cover" }, { "value": "contain", "label": "Contain" } ], "default": "cover", "label": "Image fit" },
+    { "type": "select", "id": "focal_point", "options": [ { "value": "center center", "label": "Center" }, { "value": "top center", "label": "Top" }, { "value": "bottom center", "label": "Bottom" } ], "default": "center center", "label": "Focal point" },
+    
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "desktop_height", "min": 150, "max": 600, "step": 10, "unit": "px", "label": "Desktop banner height", "default": 250 },
+    { "type": "range", "id": "mobile_height", "min": 150, "max": 600, "step": 10, "unit": "px", "label": "Mobile banner height", "default": 200 },
+    { "type": "select", "id": "desktop_text_position", "options": [ { "value": "flex-start", "label": "Top" }, { "value": "center", "label": "Middle" }, { "value": "flex-end", "label": "Bottom" } ], "default": "center", "label": "Desktop content position" },
+    { "type": "select", "id": "desktop_text_alignment", "options": [ { "value": "left", "label": "Left" }, { "value": "center", "label": "Center" }, { "value": "right", "label": "Right" } ], "default": "center", "label": "Desktop text alignment" },
+    { "type": "select", "id": "mobile_text_alignment", "options": [ { "value": "left", "label": "Left" }, { "value": "center", "label": "Center" }, { "value": "right", "label": "Right" } ], "default": "center", "label": "Mobile text alignment" }
   ]
 }
 {% endschema %}

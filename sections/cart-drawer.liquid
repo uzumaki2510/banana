@@ -1,1 +1,14 @@
 {%- render 'cart-drawer' -%}
+
+{% schema %}
+{
+  "name": "Cart drawer",
+  "settings": [
+    { "type": "checkbox", "id": "show_cart_note", "default": true, "label": "Enable cart note" },
+    { "type": "checkbox", "id": "show_vendor", "default": true, "label": "Show product vendor" },
+    { "type": "checkbox", "id": "show_free_shipping_progress", "default": true, "label": "Show free shipping progress" },
+    { "type": "number", "id": "free_shipping_threshold", "default": 100, "label": "Free shipping threshold" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ]
+}
+{% endschema %}

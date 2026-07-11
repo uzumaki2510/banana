@@ -1,0 +1,83 @@
+<script src="{{ 'collapsible-content.js' | asset_url }}" defer="defer"></script>
+
+<div class="page-width page-width--narrow" style="padding: 5rem 0;">
+  <h1 class="main-page-title page-title h0 center">{{ page.title | escape }}</h1>
+  
+  {%- if page.content != blank -%}
+    <div class="rte center" style="margin-bottom: 4rem;">{{ page.content }}</div>
+  {%- endif -%}
+
+  <div class="faq-accordion">
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'category' -%}
+        <h2 class="h3" style="margin-top: 4rem; border-bottom: 1px solid rgba(var(--color-foreground),0.1); padding-bottom: 1rem;" {{ block.shopify_attributes }}>{{ block.settings.title }}</h2>
+      {%- elsif block.type == 'question' -%}
+        <div class="collapsible-content__item" {{ block.shopify_attributes }}>
+          <details id="Details-{{ block.id }}-{{ section.id }}" class="collapsible-content__details">
+            <summary id="Summary-{{ block.id }}-{{ section.id }}" class="collapsible-content__summary">
+              <h3 class="collapsible-content__heading h5">{{ block.settings.question | escape }}</h3>
+              {{- 'icon-caret.svg' | inline_asset_content -}}
+            </summary>
+            <div class="collapsible-content__content" id="CollapsibleAccordion-{{ block.id }}-{{ section.id }}" role="region" aria-labelledby="Summary-{{ block.id }}-{{ section.id }}">
+              <div class="collapsible-content__inner rte">
+                {{ block.settings.answer }}
+              </div>
+            </div>
+          </details>
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{%- if section.settings.enable_structured_data -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {%- assign first = true -%}
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'question' -%}
+        {%- if first == false -%},{%- endif -%}
+        {
+          "@type": "Question",
+          "name": {{ block.settings.question | json }},
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": {{ block.settings.answer | strip_html | json }}
+          }
+        }
+        {%- assign first = false -%}
+      {%- endif -%}
+    {%- endfor -%}
+  ]
+}
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "FAQ",
+  "settings": [
+    { "type": "checkbox", "id": "enable_structured_data", "default": true, "label": "Enable SEO Structured Data" }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category heading",
+      "settings": [
+        { "type": "text", "id": "title", "default": "Shipping", "label": "Heading" }
+      ]
+    },
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "default": "How long does shipping take?", "label": "Question" },
+        { "type": "richtext", "id": "answer", "default": "<p>Shipping takes 3-5 business days.</p>", "label": "Answer" }
+      ]
+    }
+  ]
+}
+{% endschema %}

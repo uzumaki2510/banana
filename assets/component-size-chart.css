@@ -1,0 +1,184 @@
+/* Size Chart Trigger Button */
+.size-chart-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.3rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+  margin-bottom: 1rem;
+}
+
+.size-chart-trigger .icon-ruler {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+/* Modal Dialog */
+.size-chart-modal__dialog {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.size-chart-modal__dialog.is-open {
+  pointer-events: auto;
+}
+
+.size-chart-modal__overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(var(--color-foreground), 0.5);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.size-chart-modal__dialog.is-open .size-chart-modal__overlay {
+  opacity: 1;
+}
+
+/* Modal Content Options */
+.size-chart-modal__content {
+  position: relative;
+  background-color: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease;
+  max-height: 90vh;
+}
+
+/* Type: Modal (Centered) */
+.size-chart-modal__content--modal {
+  width: 90%;
+  max-width: 80rem;
+  border-radius: var(--popup-corner-radius, 4px);
+  transform: translateY(2rem);
+  opacity: 0;
+}
+
+.size-chart-modal__dialog.is-open .size-chart-modal__content--modal {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* Type: Drawer (Slide in from Right) */
+.size-chart-modal__content--drawer {
+  width: 90%;
+  max-width: 50rem;
+  height: 100vh;
+  max-height: 100vh;
+  position: absolute;
+  right: 0;
+  top: 0;
+  transform: translateX(100%);
+}
+
+.size-chart-modal__dialog.is-open .size-chart-modal__content--drawer {
+  transform: translateX(0);
+}
+
+/* Header */
+.size-chart-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2rem 3rem;
+  border-bottom: 1px solid rgba(var(--color-foreground), 0.1);
+}
+
+.size-chart-modal__title {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.size-chart-modal__close {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  color: rgb(var(--color-foreground));
+  transition: transform 0.2s ease;
+}
+
+.size-chart-modal__close:hover {
+  transform: scale(1.1);
+}
+
+.size-chart-modal__close svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+/* Body & Tables */
+.size-chart-modal__body {
+  padding: 3rem;
+  overflow-y: auto;
+}
+
+.size-chart-table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.size-chart-table-wrapper table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 50rem; /* Forces scrolling on mobile */
+  margin-top: 1rem;
+}
+
+.size-chart-table-wrapper th,
+.size-chart-table-wrapper td {
+  padding: 1.5rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(var(--color-foreground), 0.1);
+}
+
+.size-chart-table-wrapper th {
+  font-weight: 600;
+  background-color: rgba(var(--color-foreground), 0.03);
+}
+
+/* Unit Toggle */
+.size-chart-unit-toggle {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.size-chart-unit-toggle input[type="radio"] {
+  display: none;
+}
+
+.size-chart-unit-toggle label {
+  cursor: pointer;
+  padding: 0.5rem 1.5rem;
+  border: 1px solid rgba(var(--color-foreground), 0.2);
+  border-radius: 2px;
+  font-size: 1.3rem;
+  transition: all 0.2s ease;
+}
+
+.size-chart-unit-toggle input[type="radio"]:checked + label {
+  background-color: rgb(var(--color-foreground));
+  color: rgb(var(--color-background));
+  border-color: rgb(var(--color-foreground));
+}
