@@ -2,19 +2,22 @@
 <variant-picker class="no-js-hidden" data-section="{{ section.id }}" data-url="{{ product.url }}" data-update-url="true">
   {%- unless product.has_only_default_variant -%}
     {%- for option in product.options_with_values -%}
-      <fieldset class="product-form__input">
+      <fieldset class="product-form__input product-option">
         <legend class="form__label">{{ option.name }}</legend>
-        {%- for value in option.values -%}
-          <input type="radio" id="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}"
-                name="{{ option.name }}"
-                value="{{ value | escape }}"
-                form="{{ product_form_id }}"
-                {% if option.selected_value == value %}checked{% endif %}
-                {% if value.available == false %}class="disabled"{% endif %}>
-          <label for="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}">
-            {{ value }}
-          </label>
-        {%- endfor -%}
+        <div class="product-option__values">
+          {%- for value in option.values -%}
+            <input type="radio" id="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}"
+                  name="{{ option.name }}"
+                  value="{{ value | escape }}"
+                  form="{{ product_form_id }}"
+                  class="product-option__input visually-hidden"
+                  {% if option.selected_value == value %}checked{% endif %}
+                  {% if value.available == false %}class="disabled"{% endif %}>
+            <label class="product-option__button--size" for="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}">
+              {{ value }}
+            </label>
+          {%- endfor -%}
+        </div>
       </fieldset>
     {%- endfor -%}
   {%- endunless -%}

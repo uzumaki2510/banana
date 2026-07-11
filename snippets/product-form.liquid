@@ -11,7 +11,7 @@
           class="product-form__submit button button--full-width {% if block.settings.show_dynamic_checkout %}button--secondary{% else %}button--primary{% endif %}"
           {% if product.selected_or_first_available_variant.available == false %}disabled{% endif %}
         >
-          <span>
+          <span data-add-to-cart-text>
             {%- if product.selected_or_first_available_variant.available -%}
               Add to cart
             {%- else -%}

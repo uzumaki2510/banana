@@ -1,11 +1,15 @@
 
-<ul class="icon-with-text icon-with-text--horizontal list-unstyled" role="list">
-  <li class="icon-with-text__item">
-    {% render 'icon-checkmark' %}
-    <span class="icon-with-text__text">Good clothes. No second thoughts.</span>
-  </li>
-  <li class="icon-with-text__item">
-    {% render 'icon-truck' %}
-    <span class="icon-with-text__text">Free shipping on prepaid orders.</span>
-  </li>
-</ul>
+<div class="icon-with-text icon-with-text--horizontal" role="list">
+  <div class="feature-bullet">
+    <span class="feature-bullet__icon">
+      {% render 'icon-checkmark' %}
+    </span>
+    <span class="feature-bullet__text">Good clothes. No second thoughts.</span>
+  </div>
+  <div class="feature-bullet">
+    <span class="feature-bullet__icon">
+      {% render 'icon-truck' %}
+    </span>
+    <span class="feature-bullet__text">Free shipping on prepaid orders.</span>
+  </div>
+</div>
