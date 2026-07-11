@@ -132,18 +132,18 @@
         --font-body-line-height: {{ settings.type_body_line_height | default: 1.5 }};
         --font-body-letter-spacing: {{ settings.type_body_letter_spacing | default: 0 }}px;
 
-        --font-heading-family: {{ settings.type_heading_font.family | default: 'Arial' }}, {{ settings.type_heading_font.fallback_families | default: 'Helvetica, sans-serif' }};
+        --font-heading-family: {{ settings.type_heading_font.family | default: 'Georgia' }}, {{ settings.type_heading_font.fallback_families | default: "'Times New Roman', serif" }};
         --font-heading-style: {{ settings.type_heading_font.style | default: 'normal' }};
-        --font-heading-weight: {{ settings.type_heading_font.weight | default: 600 }};
+        --font-heading-weight: {{ settings.type_heading_font.weight | default: 500 }};
         --font-heading-scale: {{ settings.type_heading_scale | default: 1.0 }};
-        --font-heading-line-height: {{ settings.type_heading_line_height | default: 1.2 }};
+        --font-heading-line-height: {{ settings.type_heading_line_height | default: 1.15 }};
         --font-heading-letter-spacing: {{ settings.type_heading_letter_spacing | default: 0 }}px;
         --font-heading-text-transform: {% if settings.type_heading_uppercase %}uppercase{% else %}none{% endif %};
 
         --font-navigation-family: {{ settings.type_nav_font.family | default: 'Arial' }}, {{ settings.type_nav_font.fallback_families | default: 'Helvetica, sans-serif' }};
         --font-navigation-style: {{ settings.type_nav_font.style | default: 'normal' }};
-        --font-navigation-weight: {{ settings.type_nav_font.weight | default: 400 }};
-        --font-navigation-size: {{ settings.type_nav_size | default: 15 | divided_by: 10.0 }}rem;
+        --font-navigation-weight: {{ settings.type_nav_font.weight | default: 500 }};
+        --font-navigation-size: {{ settings.type_nav_size | default: 14 | divided_by: 10.0 }}rem;
         --font-navigation-letter-spacing: {{ settings.type_nav_letter_spacing | default: 0 }}px;
         --font-navigation-text-transform: {% if settings.type_nav_uppercase %}uppercase{% else %}none{% endif %};
 
