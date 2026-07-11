@@ -121,56 +121,60 @@
       }
 
       :root {
-        --font-body-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
-        --font-body-style: {{ settings.type_body_font.style }};
-        --font-body-weight: {{ settings.type_body_font.weight }};
-        --font-body-size: {{ settings.type_body_size | divided_by: 10.0 }}rem;
-        --font-body-line-height: {{ settings.type_body_line_height }};
-        --font-body-letter-spacing: {{ settings.type_body_letter_spacing }}px;
+        --color-text: #1a1a1a;
+        --color-background: #ffffff;
+        --color-muted-text: #666666;
 
-        --font-heading-family: {{ settings.type_heading_font.family }}, {{ settings.type_heading_font.fallback_families }};
-        --font-heading-style: {{ settings.type_heading_font.style }};
-        --font-heading-weight: {{ settings.type_heading_font.weight }};
-        --font-heading-scale: {{ settings.type_heading_scale }};
-        --font-heading-line-height: {{ settings.type_heading_line_height }};
-        --font-heading-letter-spacing: {{ settings.type_heading_letter_spacing }}px;
+        --font-body-family: {{ settings.type_body_font.family | default: 'Arial' }}, {{ settings.type_body_font.fallback_families | default: 'Helvetica, sans-serif' }};
+        --font-body-style: {{ settings.type_body_font.style | default: 'normal' }};
+        --font-body-weight: {{ settings.type_body_font.weight | default: 400 }};
+        --font-body-size: {{ settings.type_body_size | default: 16 | divided_by: 10.0 }}rem;
+        --font-body-line-height: {{ settings.type_body_line_height | default: 1.5 }};
+        --font-body-letter-spacing: {{ settings.type_body_letter_spacing | default: 0 }}px;
+
+        --font-heading-family: {{ settings.type_heading_font.family | default: 'Arial' }}, {{ settings.type_heading_font.fallback_families | default: 'Helvetica, sans-serif' }};
+        --font-heading-style: {{ settings.type_heading_font.style | default: 'normal' }};
+        --font-heading-weight: {{ settings.type_heading_font.weight | default: 600 }};
+        --font-heading-scale: {{ settings.type_heading_scale | default: 1.0 }};
+        --font-heading-line-height: {{ settings.type_heading_line_height | default: 1.2 }};
+        --font-heading-letter-spacing: {{ settings.type_heading_letter_spacing | default: 0 }}px;
         --font-heading-text-transform: {% if settings.type_heading_uppercase %}uppercase{% else %}none{% endif %};
 
-        --font-navigation-family: {{ settings.type_nav_font.family }}, {{ settings.type_nav_font.fallback_families }};
-        --font-navigation-style: {{ settings.type_nav_font.style }};
-        --font-navigation-weight: {{ settings.type_nav_font.weight }};
-        --font-navigation-size: {{ settings.type_nav_size | divided_by: 10.0 }}rem;
-        --font-navigation-letter-spacing: {{ settings.type_nav_letter_spacing }}px;
+        --font-navigation-family: {{ settings.type_nav_font.family | default: 'Arial' }}, {{ settings.type_nav_font.fallback_families | default: 'Helvetica, sans-serif' }};
+        --font-navigation-style: {{ settings.type_nav_font.style | default: 'normal' }};
+        --font-navigation-weight: {{ settings.type_nav_font.weight | default: 400 }};
+        --font-navigation-size: {{ settings.type_nav_size | default: 15 | divided_by: 10.0 }}rem;
+        --font-navigation-letter-spacing: {{ settings.type_nav_letter_spacing | default: 0 }}px;
         --font-navigation-text-transform: {% if settings.type_nav_uppercase %}uppercase{% else %}none{% endif %};
 
-        --font-button-family: {{ settings.type_button_font.family }}, {{ settings.type_button_font.fallback_families }};
-        --font-button-style: {{ settings.type_button_font.style }};
-        --font-button-weight: {{ settings.type_button_font.weight }};
-        --font-button-size: {{ settings.type_button_size | divided_by: 10.0 }}rem;
-        --font-button-letter-spacing: {{ settings.type_button_letter_spacing }}px;
+        --font-button-family: {{ settings.type_button_font.family | default: 'Arial' }}, {{ settings.type_button_font.fallback_families | default: 'Helvetica, sans-serif' }};
+        --font-button-style: {{ settings.type_button_font.style | default: 'normal' }};
+        --font-button-weight: {{ settings.type_button_font.weight | default: 600 }};
+        --font-button-size: {{ settings.type_button_size | default: 16 | divided_by: 10.0 }}rem;
+        --font-button-letter-spacing: {{ settings.type_button_letter_spacing | default: 0 }}px;
         --font-button-text-transform: {% if settings.type_button_uppercase %}uppercase{% else %}none{% endif %};
 
-        --font-product-title-family: {{ settings.type_product_title_font.family }}, {{ settings.type_product_title_font.fallback_families }};
-        --font-product-title-style: {{ settings.type_product_title_font.style }};
-        --font-product-title-weight: {{ settings.type_product_title_font.weight }};
-        --font-product-title-size: {{ settings.type_product_title_size | divided_by: 10.0 }}rem;
-        --font-product-price-size: {{ settings.type_product_price_size | divided_by: 10.0 }}rem;
-        --font-product-vendor-size: {{ settings.type_product_vendor_size | divided_by: 10.0 }}rem;
+        --font-product-title-family: {{ settings.type_product_title_font.family | default: 'Arial' }}, {{ settings.type_product_title_font.fallback_families | default: 'Helvetica, sans-serif' }};
+        --font-product-title-style: {{ settings.type_product_title_font.style | default: 'normal' }};
+        --font-product-title-weight: {{ settings.type_product_title_font.weight | default: 600 }};
+        --font-product-title-size: {{ settings.type_product_title_size | default: 24 | divided_by: 10.0 }}rem;
+        --font-product-price-size: {{ settings.type_product_price_size | default: 18 | divided_by: 10.0 }}rem;
+        --font-product-vendor-size: {{ settings.type_product_vendor_size | default: 14 | divided_by: 10.0 }}rem;
 
-        --font-footer-heading-family: {{ settings.type_footer_heading_font.family }}, {{ settings.type_footer_heading_font.fallback_families }};
-        --font-footer-heading-style: {{ settings.type_footer_heading_font.style }};
-        --font-footer-heading-weight: {{ settings.type_footer_heading_font.weight }};
-        --font-footer-heading-size: {{ settings.type_footer_heading_size | divided_by: 10.0 }}rem;
-        --font-footer-heading-letter-spacing: {{ settings.type_footer_heading_letter_spacing }}px;
+        --font-footer-heading-family: {{ settings.type_footer_heading_font.family | default: 'Arial' }}, {{ settings.type_footer_heading_font.fallback_families | default: 'Helvetica, sans-serif' }};
+        --font-footer-heading-style: {{ settings.type_footer_heading_font.style | default: 'normal' }};
+        --font-footer-heading-weight: {{ settings.type_footer_heading_font.weight | default: 600 }};
+        --font-footer-heading-size: {{ settings.type_footer_heading_size | default: 18 | divided_by: 10.0 }}rem;
+        --font-footer-heading-letter-spacing: {{ settings.type_footer_heading_letter_spacing | default: 0 }}px;
         --font-footer-heading-text-transform: {% if settings.type_footer_heading_uppercase %}uppercase{% else %}none{% endif %};
 
-        --font-footer-link-family: {{ settings.type_footer_link_font.family }}, {{ settings.type_footer_link_font.fallback_families }};
-        --font-footer-link-style: {{ settings.type_footer_link_font.style }};
-        --font-footer-link-weight: {{ settings.type_footer_link_font.weight }};
-        --font-footer-link-size: {{ settings.type_footer_link_size | divided_by: 10.0 }}rem;
+        --font-footer-link-family: {{ settings.type_footer_link_font.family | default: 'Arial' }}, {{ settings.type_footer_link_font.fallback_families | default: 'Helvetica, sans-serif' }};
+        --font-footer-link-style: {{ settings.type_footer_link_font.style | default: 'normal' }};
+        --font-footer-link-weight: {{ settings.type_footer_link_font.weight | default: 400 }};
+        --font-footer-link-size: {{ settings.type_footer_link_size | default: 15 | divided_by: 10.0 }}rem;
         
-        --font-footer-body-size: {{ settings.type_footer_body_size | divided_by: 10.0 }}rem;
-        --font-footer-line-height: {{ settings.type_footer_line_height }};
+        --font-footer-body-size: {{ settings.type_footer_body_size | default: 15 | divided_by: 10.0 }}rem;
+        --font-footer-line-height: {{ settings.type_footer_line_height | default: 1.5 }};
 
         --media-padding: {{ settings.media_padding }}px;
         --media-border-opacity: {{ settings.media_border_opacity | divided_by: 100.0 }};
