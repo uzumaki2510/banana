@@ -188,38 +188,42 @@
       {%- endif -%}
 
       <!-- Actions -->
-      <div class="site-header__actions">
-        {%- if section.settings.show_search -%}
-          <div class="site-header__action">
-            {% render 'header-search', input_id: 'Search-In-Modal' %}
-          </div>
-        {%- endif -%}
-
-        {%- if section.settings.show_account and shop.customer_accounts_enabled -%}
-          <a href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}" class="site-header__action">
-            <span class="svg-wrapper">{{ 'icon-account.svg' | inline_asset_content }}</span>
-            <span class="visually-hidden">{{ 'customer.account_fallback' | t }}</span>
+      <div class="header__actions">
+        {% if section.settings.show_search %}
+          <a
+            href="{{ routes.search_url }}"
+            class="header__icon header__icon--search"
+            aria-label="Search"
+          >
+            {% render 'icon-search' %}
           </a>
-        {%- endif -%}
+        {% endif %}
 
-        {%- if section.settings.show_cart -%}
-          <a href="{{ routes.cart_url }}" class="site-header__action" id="cart-icon-bubble">
-            {% if cart == empty %}
-              <span class="svg-wrapper">{{ 'icon-cart-empty.svg' | inline_asset_content }}</span>
-            {% else %}
-              <span class="svg-wrapper">{{ 'icon-cart.svg' | inline_asset_content }}</span>
+        {% if section.settings.show_account and shop.customer_accounts_enabled %}
+          <a
+            href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}"
+            class="header__icon header__icon--account"
+            aria-label="Account"
+          >
+            {% render 'icon-account' %}
+          </a>
+        {% endif %}
+
+        {% if section.settings.show_cart %}
+          <a
+            href="{{ routes.cart_url }}"
+            class="header__icon header__icon--cart"
+            aria-label="Cart"
+          >
+            {% render 'icon-cart' %}
+
+            {% if cart.item_count > 0 %}
+              <span class="header__cart-count">
+                {{ cart.item_count }}
+              </span>
             {% endif %}
-            <span class="visually-hidden">{{ 'templates.cart.cart' | t }}</span>
-            {%- if cart != empty -%}
-              <div class="cart-count-bubble">
-                {%- if cart.item_count < 100 -%}
-                  <span aria-hidden="true">{{ cart.item_count }}</span>
-                {%- endif -%}
-                <span class="visually-hidden">{{ 'sections.header.cart_count' | t: count: cart.item_count }}</span>
-              </div>
-            {%- endif -%}
           </a>
-        {%- endif -%}
+        {% endif %}
       </div>
 
     </div>
