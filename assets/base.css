@@ -11,6 +11,37 @@ collection-component {
   --focused-base-outline: 0.2rem solid rgba(var(--color-foreground), 0.5);
   --focused-base-outline-offset: 0.3rem;
   --focused-base-box-shadow: 0 0 0 0.3rem rgb(var(--color-background)), 0 0 0.5rem 0.4rem rgba(var(--color-foreground), 0.3);
+
+  /* Typography Scale */
+  --type-body: 15px;
+  --type-small: 12px;
+  --type-label: 12px;
+  --type-navigation: 14px;
+  --type-button: 14px;
+  --type-price: 16px;
+  --type-product-title: 17px;
+  --type-card-title: 18px;
+  --type-h6: 15px;
+  --type-h5: 17px;
+  --type-h4: 20px;
+  --type-h3: 24px;
+  --type-h2: clamp(28px, 3vw, 42px);
+  --type-h1: clamp(36px, 5vw, 62px);
+
+  --line-body: 1.55;
+  --line-heading: 1.12;
+  --line-card-title: 1.25;
+
+  /* Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 80px;
 }
 
 .product-card-wrapper .card,
@@ -796,7 +827,7 @@ summary::-webkit-details-marker {
 }
 
 .title-wrapper {
-  margin-bottom: 3rem;
+  margin-bottom: 20px;
 }
 
 .title-wrapper-with-link {
@@ -804,8 +835,15 @@ summary::-webkit-details-marker {
   justify-content: space-between;
   align-items: flex-end;
   gap: 1rem;
-  margin-bottom: 3rem;
+  margin-bottom: 20px;
   flex-wrap: wrap;
+}
+
+@media screen and (min-width: 750px) {
+  .title-wrapper,
+  .title-wrapper-with-link {
+    margin-bottom: 28px;
+  }
 }
 
 .title--primary {
@@ -1219,8 +1257,8 @@ button.shopify-payment-button__button--unbranded {
 .shopify-challenge__button,
 .customer button,
 button.shopify-payment-button__button--unbranded {
-  min-width: calc(12rem + var(--buttons-border-width) * 2);
-  min-height: calc(4.5rem + var(--buttons-border-width) * 2);
+  min-width: 0;
+  min-height: 44px;
 }
 
 .button,
@@ -1230,10 +1268,11 @@ button.shopify-payment-button__button--unbranded {
   justify-content: center;
   align-items: center;
   border: 0;
-  padding: 0 3rem;
+  padding: 11px 20px;
   cursor: pointer;
   font: inherit;
-  font-size: 1.5rem;
+  font-size: var(--type-button, 14px);
+  line-height: 1.2;
   text-decoration: none;
   color: rgb(var(--color-button-text));
   transition: box-shadow var(--duration-short) ease;
@@ -3759,10 +3798,10 @@ details-disclosure > details {
 ============================================================================ */
 
 body {
-  font-family: var(--font-body-family) !important;
-  font-size: var(--font-body-size) !important;
-  line-height: var(--font-body-line-height) !important;
-  letter-spacing: var(--font-body-letter-spacing) !important;
+  font-family: var(--font-body-family, Arial, Helvetica, sans-serif) !important;
+  font-size: var(--type-body, 15px) !important;
+  line-height: var(--line-body, 1.55) !important;
+  letter-spacing: var(--font-body-letter-spacing, 0) !important;
 }
 
 h1, .h1,
@@ -3771,12 +3810,12 @@ h3, .h3,
 h4, .h4,
 h5, .h5,
 h6, .h6 {
-  font-family: var(--font-heading-family) !important;
-  font-style: var(--font-heading-style) !important;
-  font-weight: var(--font-heading-weight) !important;
-  line-height: var(--font-heading-line-height) !important;
-  letter-spacing: var(--font-heading-letter-spacing) !important;
-  text-transform: var(--font-heading-text-transform) !important;
+  font-family: var(--font-heading-family, Georgia, "Times New Roman", serif) !important;
+  font-style: var(--font-heading-style, normal) !important;
+  font-weight: var(--font-heading-weight, 500) !important;
+  line-height: var(--line-heading, 1.12) !important;
+  letter-spacing: var(--font-heading-letter-spacing, 0) !important;
+  text-transform: var(--font-heading-text-transform, none) !important;
 }
 
 /* Base scale adjustment */
