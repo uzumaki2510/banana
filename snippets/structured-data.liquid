@@ -1,6 +1,6 @@
 {%- comment -%}
-  Global structured data for Shopify storefront pages.
-  Uses Shopify's native structured_data filter for products and articles.
+  Global Shopify structured data.
+  Product and article data use Shopify's native structured_data filter.
 {%- endcomment -%}
 
 {%- if request.page_type == 'product' and product != blank -%}
@@ -19,9 +19,6 @@
   "@type": "Organization",
   "name": {{ shop.name | json }},
   "url": {{ shop.url | json }}
-  {%- if settings.logo != blank -%},
-    "logo": {{ settings.logo | image_url: width: 600 | prepend: "https:" | json }}
-  {%- endif -%}
 }
 </script>
 
