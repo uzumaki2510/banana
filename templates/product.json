@@ -1,53 +1,6 @@
 {
   "sections": {
-    "main": {
-      "type": "main-product",
-      "blocks": {
-        "title": {
-          "type": "title"
-        },
-        "price": {
-          "type": "price"
-        },
-        "short_desc": {
-          "type": "short_description"
-        },
-        "read_more": {
-          "type": "read_more"
-        },
-        "variant_picker": {
-          "type": "variant_picker"
-        },
-        "quantity": {
-          "type": "quantity_selector"
-        },
-        "buy_buttons": {
-          "type": "buy_buttons"
-        },
-        "bullets": {
-          "type": "icon_with_text"
-        },
-        "trust": {
-          "type": "trust_grid"
-        }
-      },
-      "block_order": [
-        "title",
-        "price",
-        "short_desc",
-        "read_more",
-        "variant_picker",
-        "quantity",
-        "buy_buttons",
-        "bullets",
-        "trust"
-      ],
-      "settings": {
-        "desktop_gallery_width": "medium",
-        "sticky_product_info": true,
-        "desktop_media_layout": "2-column"
-      }
-    }
+    "main": { "type": "raas-main-product", "settings": {} }
   },
   "order": [
     "main"

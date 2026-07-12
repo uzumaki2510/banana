@@ -1,0 +1,9 @@
+{%- comment -%} RAAS product card; expects `product`. {%- endcomment -%}
+<article class="raas-card">
+  <a class="raas-card__media" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+    {%- if product.featured_media != blank -%}{{ product.featured_media.preview_image | image_url: width: 900 | image_tag: widths: '320, 480, 640, 900', sizes: '(min-width: 990px) 30vw, 50vw', loading: 'lazy', alt: product.featured_media.alt | default: product.title }}{%- else -%}<span class="raas-card__placeholder" aria-hidden="true"></span>{%- endif -%}
+    {%- if product.available == false -%}<span class="raas-card__badge">Sold out</span>{%- elsif product.compare_at_price > product.price -%}<span class="raas-card__badge">Sale</span>{%- endif -%}
+  </a>
+  <div class="raas-card__info"><div class="raas-card__vendor">{{ product.vendor | escape }}</div><h3 class="raas-card__title"><a href="{{ product.url }}">{{ product.title | escape }}</a></h3><div class="raas-card__price">{{ product.price | money }}{%- if product.compare_at_price > product.price -%} <s>{{ product.compare_at_price | money }}</s>{%- endif -%}</div></div>
+  {%- if product.available -%}{% form 'product', product, class: 'raas-card__quick' %}<input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}"><button class="raas-button" type="submit" style="width:100%">Quick add</button>{% endform %}{%- endif -%}
+</article>

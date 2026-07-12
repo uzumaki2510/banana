@@ -1,0 +1,22 @@
+{{ 'raas-storefront.css' | asset_url | stylesheet_tag }}
+<a class="raas-skip" href="#MainContent">Skip to content</a>
+{%- if section.settings.announcement != blank -%}<div class="raas-announcement">{{ section.settings.announcement | escape }}</div>{%- endif -%}
+<header class="raas-shell raas-header">
+  <div class="raas-wrap raas-header__inner">
+    <button class="raas-icon raas-mobile-menu" type="button" aria-label="Open navigation" onclick="document.getElementById('RaasMobileMenu-{{ section.id }}').toggleAttribute('hidden')">{{ 'icon-hamburger.svg' | inline_asset_content }}</button>
+    <a class="raas-logo" href="{{ routes.root_url }}">{%- if section.settings.logo != blank -%}{{ section.settings.logo | image_url: width: 300 | image_tag: widths: '120, 200, 300', alt: shop.name }}{%- else -%}{{ section.settings.logo_text | escape }}{%- endif -%}</a>
+    <nav class="raas-header__nav" aria-label="Main navigation">
+      {%- for link in section.settings.menu.links -%}
+        {%- if link.links != blank -%}<details><summary>{{ link.title | escape }}</summary><div class="raas-header__mega">{%- for child in link.links -%}<div><h3>{{ child.title | escape }}</h3>{%- if child.links != blank -%}{%- for grandchild in child.links -%}<a href="{{ grandchild.url }}">{{ grandchild.title | escape }}</a>{%- endfor -%}{%- else -%}<a href="{{ child.url }}">Shop {{ child.title | escape }}</a>{%- endif -%}</div>{%- endfor -%}</div></details>{%- else -%}<a href="{{ link.url }}">{{ link.title | escape }}</a>{%- endif -%}
+      {%- endfor -%}
+    </nav>
+    <div class="raas-header__actions">
+      {% render 'header-search', input_id: 'RaasSearch' %}
+      {%- if shop.customer_accounts_enabled -%}<a class="raas-icon raas-header__account" href="{{ routes.account_url }}" aria-label="Account">{{ 'icon-account.svg' | inline_asset_content }}</a>{%- endif -%}
+      <a class="raas-icon" href="{{ routes.cart_url }}" id="cart-icon-bubble" aria-label="Cart">{{ 'icon-cart.svg' | inline_asset_content }}{%- if cart.item_count > 0 -%}<span class="cart-count-bubble" aria-hidden="true">{{ cart.item_count }}</span>{%- endif -%}</a>
+    </div>
+  </div>
+  <nav id="RaasMobileMenu-{{ section.id }}" class="raas-header__mega" hidden aria-label="Mobile navigation">{%- for link in section.settings.menu.links -%}<div><h3><a href="{{ link.url }}">{{ link.title | escape }}</a></h3>{%- for child in link.links -%}<a href="{{ child.url }}">{{ child.title | escape }}</a>{%- endfor -%}</div>{%- endfor -%}</nav>
+</header>
+<nav class="raas-mobile-nav" aria-label="Mobile navigation"><a href="{{ routes.root_url }}">Home</a><a href="{{ routes.search_url }}">Search</a>{%- if shop.customer_accounts_enabled -%}<a href="{{ routes.account_url }}">Account</a>{%- endif -%}<a href="{{ routes.cart_url }}">Bag</a></nav>
+{% schema %}{"name":"RAAS header","class":"section-header","settings":[{"type":"text","id":"announcement","label":"Announcement","default":"Complimentary shipping above ₹3,999 · Crafted in Gujarat"},{"type":"link_list","id":"menu","label":"Main menu","default":"main-menu"},{"type":"image_picker","id":"logo","label":"Logo"},{"type":"text","id":"logo_text","label":"Text logo","default":"RAAS"}],"presets":[{"name":"RAAS header"}]}{% endschema %}

@@ -1,0 +1,36 @@
+{{ 'raas-home.css' | asset_url | stylesheet_tag }}
+<section class="raas-home raas-mosaic-section" aria-labelledby="RaasMosaic-{{ section.id }}">
+  <div class="raas-home__wrap">
+    <div class="raas-mosaic__header">
+      <div><p class="raas-home__eyebrow">{{ section.settings.eyebrow | escape }}</p><h2 id="RaasMosaic-{{ section.id }}" class="raas-home__heading">{{ section.settings.heading | escape }}</h2></div>
+      {%- if section.settings.description != blank -%}<div class="raas-mosaic__description rte">{{ section.settings.description }}</div>{%- endif -%}
+    </div>
+    <div class="raas-mosaic__grid">
+      {%- for block in section.blocks -%}
+        {%- assign collection = block.settings.collection -%}
+        <a class="raas-mosaic__tile" href="{{ collection.url | default: block.settings.link | default: routes.all_products_collection_url }}" {{ block.shopify_attributes }}>
+          {%- assign image = block.settings.image | default: collection.image | default: collection.products.first.featured_image -%}
+          {%- if image != blank -%}<span class="raas-mosaic__media">{{ image | image_url: width: 1200 | image_tag: widths: '400, 600, 900, 1200', sizes: '(min-width: 750px) 33vw, 84vw', loading: 'lazy', alt: image.alt | default: collection.title }}</span>{%- else -%}<span class="raas-mosaic__pattern raas-mosaic__pattern--{{ block.settings.pattern }}" aria-hidden="true"></span>{%- endif -%}
+          <span class="raas-mosaic__copy"><small>{{ block.settings.eyebrow | escape }}</small><h3>{{ block.settings.heading | default: collection.title | escape }}</h3></span>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "RAAS collection mosaic",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Shop by collection" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "A whole circle of craft" },
+    { "type": "richtext", "id": "description", "label": "Description", "default": "<p>Women, little dancers, finishing jewellery and bags, organized around how customers actually shop.</p>" }
+  ],
+  "blocks": [{ "type": "collection", "name": "Collection", "settings": [
+    { "type": "collection", "id": "collection", "label": "Collection" }, { "type": "image_picker", "id": "image", "label": "Custom image" }, { "type": "url", "id": "link", "label": "Fallback link" }, { "type": "text", "id": "eyebrow", "label": "Eyebrow" }, { "type": "text", "id": "heading", "label": "Heading" }, { "type": "select", "id": "pattern", "label": "Placeholder pattern", "default": "dots", "options": [{ "value": "dots", "label": "Dots" }, { "value": "weave", "label": "Weave" }, { "value": "mirror", "label": "Mirror" }, { "value": "embroider", "label": "Embroider" }] }
+  ] }],
+  "max_blocks": 4,
+  "presets": [{ "name": "RAAS collection mosaic", "blocks": [{ "type": "collection", "settings": { "eyebrow": "ચણિયા ચોળી", "heading": "Chaniya Choli", "pattern": "dots" } }, { "type": "collection", "settings": { "eyebrow": "નાના રાસ", "heading": "Kids", "pattern": "weave" } }, { "type": "collection", "settings": { "eyebrow": "આભૂષણ", "heading": "Jewellery", "pattern": "mirror" } }, { "type": "collection", "settings": { "eyebrow": "અલંકાર", "heading": "Bags & Accessories", "pattern": "embroider" } }] }]
+}
+{% endschema %}

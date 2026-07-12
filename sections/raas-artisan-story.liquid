@@ -1,0 +1,20 @@
+{{ 'raas-home.css' | asset_url | stylesheet_tag }}
+<section class="raas-home raas-artisan" aria-labelledby="RaasArtisan-{{ section.id }}">
+  <div class="raas-home__wrap raas-artisan__grid">
+    <div class="raas-artisan__art">
+      {%- if section.settings.image != blank -%}{{ section.settings.image | image_url: width: 1200 | image_tag: widths: '500, 750, 1000, 1200', sizes: '(min-width: 750px) 50vw, 100vw', loading: 'lazy', alt: section.settings.image.alt | default: section.settings.heading }}{%- else -%}<div class="raas-artisan__placeholder" aria-hidden="true">{{ section.settings.placeholder_text | escape }}</div>{%- endif -%}
+    </div>
+    <div><p class="raas-home__eyebrow raas-artisan__eyebrow">{{ section.settings.eyebrow | escape }}</p><h2 id="RaasArtisan-{{ section.id }}" class="raas-home__heading">{{ section.settings.heading | escape }}</h2><div class="raas-artisan__copy rte">{{ section.settings.text }}</div></div>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "RAAS artisan story",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Made by hand" }, { "type": "text", "id": "heading", "label": "Heading", "default": "Mirror work that catches more than the light" }, { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Each piece carries the hand of its maker. Small variations belong to the craft, not a defect list.</p>" }, { "type": "image_picker", "id": "image", "label": "Image" }, { "type": "text", "id": "placeholder_text", "label": "Placeholder text", "default": "કચ્છી ભરત" }
+  ],
+  "presets": [{ "name": "RAAS artisan story" }]
+}
+{% endschema %}
