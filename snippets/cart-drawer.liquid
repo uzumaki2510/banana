@@ -1,0 +1,95 @@
+{{ 'component-cart-drawer.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'cart.js' | asset_url }}" defer="defer"></script>
+
+<cart-drawer class="drawer{% if cart == empty %} is-empty{% endif %}">
+  <div id="CartDrawer" class="cart-drawer color-{{ section.settings.color_scheme }}">
+    <div id="CartDrawer-Overlay"class="cart-drawer__overlay"></div>
+    <div class="drawer__inner" role="dialog" aria-modal="true" aria-label="Your cart" tabindex="-1">
+      
+      <!-- Drawer Header -->
+      <div class="drawer__header">
+        <h2 class="drawer__heading">Your cart</h2>
+        <button class="drawer__close" type="button" onclick="this.closest('cart-drawer').close()" aria-label="Close">
+          {{- 'icon-close.svg' | inline_asset_content -}}
+        </button>
+      </div>
+
+      <!-- Drawer Empty State -->
+      <cart-drawer-items {% if cart == empty %}class=" is-empty"{% endif %}>
+        <form action="{{ routes.cart_url }}" id="CartDrawer-Form" class="cart__contents cart-drawer__form" method="post">
+          <div id="CartDrawer-CartItems" class="drawer__contents js-contents">
+            {%- if cart != empty -%}
+              {%- if section.settings.show_free_shipping_progress -%}
+                {% render 'free-shipping-progress', threshold: section.settings.free_shipping_threshold %}
+              {%- endif -%}
+
+              <div class="drawer__cart-items-wrapper">
+                <table class="cart-items" role="table">
+                  <tbody role="rowgroup">
+                    {%- for item in cart.items -%}
+                      {% render 'cart-item', item: item %}
+                    {%- endfor -%}
+                  </tbody>
+                </table>
+              </div>
+            {%- else -%}
+              <div class="drawer__inner-empty">
+                <div class="cart-drawer__empty-content">
+                  <h2 class="cart__empty-text">Your cart is empty</h2>
+                  <a href="{{ routes.all_products_collection_url }}" class="button">Continue shopping</a>
+                </div>
+              </div>
+            {%- endif -%}
+          </div>
+        </form>
+      </cart-drawer-items>
+
+      <!-- Drawer Footer -->
+      {%- if cart != empty -%}
+        <div class="drawer__footer">
+          {%- if section.settings.show_cart_note -%}
+            <details id="Details-CartDrawer">
+              <summary><span class="summary__title">Add a note to your order</span></summary>
+              <cart-note class="cart__note field">
+                <textarea class="text-area text-area--resize-vertical field__input" name="note" id="CartDrawer-Note" placeholder="Notes">{{ cart.note }}</textarea>
+              </cart-note>
+            </details>
+          {%- endif -%}
+
+          <div class="cart-drawer__footer" id="CartDrawer-CartFooter">
+            <div class="totals" role="status">
+              <h2 class="totals__subtotal">Subtotal</h2>
+              <p class="totals__subtotal-value">{{ cart.total_price | money_with_currency }}</p>
+            </div>
+            
+            {%- if cart.cart_level_discount_applications.size > 0 -%}
+              <ul class="discounts list-unstyled" role="list" aria-label="Discounts">
+                {%- for discount in cart.cart_level_discount_applications -%}
+                  <li class="discounts__discount">
+                    {{ discount.title }}
+                    (-{{ discount.total_allocated_amount | money }})
+                  </li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+
+            <small class="tax-note caption-large rte">Taxes and shipping calculated at checkout</small>
+            
+            <div class="cart__ctas" {{ block.shopify_attributes }}>
+              <noscript>
+                <button type="submit" class="cart__update-button button button--secondary" form="CartDrawer-Form">Update</button>
+              </noscript>
+
+              <button type="submit" id="CartDrawer-Checkout" class="cart__checkout-button button button--primary button--full-width" name="checkout" form="CartDrawer-Form"{% if cart == empty %} disabled{% endif %}>
+                Checkout
+              </button>
+              
+              <a href="{{ routes.cart_url }}" class="button button--secondary button--full-width" style="margin-top: 1rem;">View Cart</a>
+            </div>
+          </div>
+        </div>
+      {%- endif -%}
+      
+    </div>
+  </div>
+</cart-drawer>

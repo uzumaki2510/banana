@@ -1,0 +1,46 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "raas_hero": { "type": "raas-hero", "settings": { "eyebrow": "Navratri 2026 · નવ રંગ", "heading": "Wear the rhythm of Gujarat", "text": "<p>Handworked clothing, jewellery and accessories made for every circle, from the first taali to the final beat.</p>", "button_label": "Shop Chaniya Choli", "button_link": "shopify://collections/all", "secondary_button_label": "Made for your moment", "secondary_button_link": "shopify://pages/contact" } },
+    "raas_marquee": { "type": "raas-marquee", "blocks": { "one": { "type": "message", "settings": { "text": "BANDHANI, TIED ONE DOT AT A TIME ✦" } }, "two": { "type": "message", "settings": { "text": "PATOLA, WOVEN IN PATAN ✦" } }, "three": { "type": "message", "settings": { "text": "MIRROR WORK, MADE FOR THE LIGHT ✦" } }, "four": { "type": "message", "settings": { "text": "CRAFTED IN GUJARAT ✦" } } }, "block_order": ["one", "two", "three", "four"], "settings": { "accessible_label": "Craft highlights", "speed": 24 } },
+    "raas_mosaic": { "type": "raas-collection-mosaic", "blocks": { "one": { "type": "collection", "settings": { "eyebrow": "ચણિયા ચોળી", "heading": "Chaniya Choli", "pattern": "dots" } }, "two": { "type": "collection", "settings": { "eyebrow": "નાના રાસ", "heading": "Kids", "pattern": "weave" } }, "three": { "type": "collection", "settings": { "eyebrow": "આભૂષણ", "heading": "Jewellery", "pattern": "mirror" } }, "four": { "type": "collection", "settings": { "eyebrow": "અલંકાર", "heading": "Bags & Accessories", "pattern": "embroider" } } }, "block_order": ["one", "two", "three", "four"], "settings": { "eyebrow": "Shop by collection", "heading": "A whole circle of craft", "description": "<p>Women, little dancers, finishing jewellery and bags, organized around how customers actually shop.</p>" } },
+    "featured_collection": {
+      "type": "featured-collection",
+      "settings": {
+        "collection": "all",
+        "products_to_show": 8,
+        "title": "Featured products",
+        "heading_size": "h2",
+        "description": "",
+        "show_description": false,
+        "description_style": "body",
+        "columns_desktop": 4,
+        "enable_desktop_slider": true,
+        "full_width": false,
+        "show_view_all": true,
+        "view_all_style": "outline",
+        "color_scheme": "scheme-1",
+        "image_ratio": "adapt",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "show_vendor": false,
+        "show_rating": false,
+        "quick_add": "none",
+        "columns_mobile": "2",
+        "swipe_on_mobile": false,
+        "padding_top": 44,
+        "padding_bottom": 36
+      }
+    },
+    "raas_artisan": { "type": "raas-artisan-story", "settings": { "eyebrow": "Made by hand", "heading": "Mirror work that catches more than the light", "text": "<p>Each piece carries the hand of its maker. Small variations belong to the craft, not a defect list.</p>", "placeholder_text": "કચ્છી ભરત" } }
+  },
+  "order": ["raas_hero", "raas_marquee", "raas_mosaic", "featured_collection", "raas_artisan"]
+}

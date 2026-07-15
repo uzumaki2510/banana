@@ -1,0 +1,714 @@
+<style>
+  .shop-the-look {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+  @media screen and (min-width: 990px) {
+    .shop-the-look {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+    .shop-the-look--image-right {
+      flex-direction: row-reverse;
+    }
+    .shop-the-look__image-container,
+    .shop-the-look__products {
+      width: 50%;
+    }
+    .shop-the-look__products {
+      position: sticky;
+      top: 2rem;
+      max-height: calc(100vh - 4rem);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+  }
+
+  .shop-the-look__image-container {
+    position: relative;
+    border-radius: var(--media-radius);
+    overflow: hidden;
+  }
+
+  .shop-the-look__image {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .shop-the-look__hotspot {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    background: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    z-index: 2;
+    transition: transform 0.2s ease;
+  }
+  
+  .shop-the-look__hotspot:hover {
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+
+  .shop-the-look__hotspot-inner {
+    width: 12px;
+    height: 12px;
+    background: #000;
+    border-radius: 50%;
+  }
+
+  .shop-the-look__hotspot--pulse::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    right: -5px;
+    bottom: -5px;
+    border: 1px solid #fff;
+    border-radius: 50%;
+    animation: hotspot-pulse 2s infinite;
+  }
+
+  @keyframes hotspot-pulse {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+
+  .shop-the-look__products-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .shop-the-look__product-item {
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+    border-radius: var(--media-radius);
+    background: rgb(var(--color-background));
+  }
+
+  .shop-the-look__product-item.is-highlighted {
+    box-shadow: 0 0 0 2px rgba(var(--color-foreground), 1);
+    transform: translateY(-2px);
+  }
+</style>
+
+{% render 'section-style-manager', section: section %}
+{%- capture section_classes -%}
+  section-{{ section.id }}
+  color-{{ section.settings.color_scheme }}
+  {% if section.settings.layout == 'full' %}layout--full-width{% endif %}
+  {% if section.settings.layout == 'page' %}layout--page-width{% endif %}
+  {% if section.settings.layout == 'narrow' %}layout--narrow{% endif %}
+  {% if section.settings.mobile_layout == 'edge' %}layout--mobile-edge{% endif %}
+  {% if section.settings.mobile_layout == 'contained' %}layout--mobile-contained{% endif %}
+  {% if section.settings.overflow_hidden %}overflow-hidden{% endif %}
+  {% if section.settings.hide_when_empty and section.blocks.size == 0 %}hidden{% endif %}
+  {{ section.settings.custom_class }}
+{%- endcapture -%}
+
+
+<div class="color-{{ section.settings.color_scheme }} gradient {{ section_classes }}">
+  <div class="page-width section-{{ section.id }}-padding" style="padding-top: {{ section.settings.padding_top }}px; padding-bottom: {{ section.settings.padding_bottom }}px;">
+    
+    {%- if section.settings.title != blank -%}
+      <div class="center" style="margin-bottom: 3rem;">
+        <h2 class="{{ section.settings.heading_size }}">{{ section.settings.title | escape }}</h2>
+        {%- if section.settings.description != blank -%}
+          <div class="rte">{{ section.settings.description }}</div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <shop-the-look class="shop-the-look {% if section.settings.image_position == 'right' %}shop-the-look--image-right{% endif %}">
+      
+      <div class="shop-the-look__image-container">
+        {%- if section.settings.image != blank -%}
+          <img
+            srcset="{%- if section.settings.image.width >= 375 -%}{{ section.settings.image | image_url: width: 375 }} 375w,{%- endif -%}
+              {%- if section.settings.image.width >= 750 -%}{{ section.settings.image | image_url: width: 750 }} 750w,{%- endif -%}
+              {%- if section.settings.image.width >= 1100 -%}{{ section.settings.image | image_url: width: 1100 }} 1100w,{%- endif -%}
+              {{ section.settings.image | image_url }} {{ section.settings.image.width }}w"
+            src="{{ section.settings.image | image_url: width: 1100 }}"
+            sizes="(min-width: 990px) 50vw, 100vw"
+            alt="{{ section.settings.image.alt | escape }}"
+            loading="lazy"
+            width="{{ section.settings.image.width }}"
+            height="{{ section.settings.image.height }}"
+            class="shop-the-look__image"
+          >
+        {%- else -%}
+          {{ 'collection-2' | placeholder_svg_tag: 'shop-the-look__image placeholder-svg' }}
+        {%- endif -%}
+
+        {%- for block in section.blocks -%}
+          {%- if block.settings.product != blank -%}
+            <button 
+              type="button" 
+              class="shop-the-look__hotspot {% if block.settings.pulse_animation %}shop-the-look__hotspot--pulse{% endif %}"
+              style="left: {{ block.settings.horizontal_position }}%; top: {{ block.settings.vertical_position }}%;"
+              data-product-id="Product-{{ section.id }}-{{ block.settings.product.id }}"
+              aria-label="{{ block.settings.hotspot_label | escape }}"
+              {{ block.shopify_attributes }}
+            >
+              <span class="shop-the-look__hotspot-inner"></span>
+            </button>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      <div class="shop-the-look__products">
+        <div class="shop-the-look__products-list">
+          {%- for block in section.blocks -%}
+            {%- if block.settings.product != blank -%}
+              <div class="shop-the-look__product-item" id="Product-{{ section.id }}-{{ block.settings.product.id }}">
+                {% render 'card-product',
+                  card_product: block.settings.product,
+                  media_aspect_ratio: 'portrait',
+                  show_secondary_image: true,
+                  show_vendor: false,
+                  show_rating: false,
+                  show_quick_add: true
+                %}
+              </div>
+            {%- endif -%}
+          {%- else -%}
+            <p>Add product hotspots to build the look.</p>
+          {%- endfor -%}
+        </div>
+      </div>
+
+    </shop-the-look>
+  </div>
+</div>
+
+<script>
+  if (!customElements.get('shop-the-look')) {
+    customElements.define('shop-the-look', class ShopTheLook extends HTMLElement {
+      constructor() {
+        super();
+        this.hotspots = this.querySelectorAll('.shop-the-look__hotspot');
+        this.products = this.querySelectorAll('.shop-the-look__product-item');
+        
+        this.hotspots.forEach(hotspot => {
+          hotspot.addEventListener('click', (e) => this.handleHotspotClick(e));
+        });
+      }
+
+      handleHotspotClick(e) {
+        const targetId = e.currentTarget.dataset.productId;
+        const targetProduct = document.getElementById(targetId);
+        
+        this.products.forEach(p => p.classList.remove('is-highlighted'));
+        
+        if (targetProduct) {
+          targetProduct.classList.add('is-highlighted');
+          targetProduct.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    });
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Shop the Look",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Shop the Look"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "options": [
+        {
+          "value": "h2",
+          "label": "t:sections.all.heading_size.options__1.label"
+        },
+        {
+          "value": "h1",
+          "label": "t:sections.all.heading_size.options__2.label"
+        },
+        {
+          "value": "h0",
+          "label": "t:sections.all.heading_size.options__3.label"
+        }
+      ],
+      "default": "h1",
+      "label": "t:sections.all.heading_size.label"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Lifestyle Image (Desktop & Mobile)"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left",
+      "label": "Desktop image position"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 36
+    },
+    {
+      "type": "header",
+      "content": "Layout (Standard)"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Desktop layout",
+      "options": [
+        {
+          "value": "full",
+          "label": "Full width"
+        },
+        {
+          "value": "page",
+          "label": "Page width"
+        },
+        {
+          "value": "narrow",
+          "label": "Narrow width"
+        },
+        {
+          "value": "custom",
+          "label": "Custom width"
+        }
+      ],
+      "default": "page"
+    },
+    {
+      "type": "number",
+      "id": "desktop_max_width",
+      "label": "Custom content width (px)"
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Mobile layout",
+      "options": [
+        {
+          "value": "edge",
+          "label": "Edge-to-edge"
+        },
+        {
+          "value": "contained",
+          "label": "Contained"
+        }
+      ],
+      "default": "contained"
+    },
+    {
+      "type": "header",
+      "content": "Desktop Controls"
+    },
+    {
+      "type": "range",
+      "id": "desktop_padding_top",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "default": 40,
+      "unit": "px",
+      "label": "Top padding"
+    },
+    {
+      "type": "range",
+      "id": "desktop_padding_bottom",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "default": 40,
+      "unit": "px",
+      "label": "Bottom padding"
+    },
+    {
+      "type": "range",
+      "id": "desktop_margin_top",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "default": 0,
+      "unit": "px",
+      "label": "Top margin"
+    },
+    {
+      "type": "range",
+      "id": "desktop_margin_bottom",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "default": 0,
+      "unit": "px",
+      "label": "Bottom margin"
+    },
+    {
+      "type": "select",
+      "id": "desktop_content_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "desktop_content_position",
+      "label": "Content position",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "Start"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "flex-end",
+          "label": "End"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "checkbox",
+      "id": "desktop_visibility",
+      "label": "Visible on desktop",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Tablet Controls"
+    },
+    {
+      "type": "checkbox",
+      "id": "tablet_visibility",
+      "label": "Visible on tablet",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Mobile Controls"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 20,
+      "unit": "px",
+      "label": "Top padding"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 20,
+      "unit": "px",
+      "label": "Bottom padding"
+    },
+    {
+      "type": "range",
+      "id": "mobile_margin_top",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 0,
+      "unit": "px",
+      "label": "Top margin"
+    },
+    {
+      "type": "range",
+      "id": "mobile_margin_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 0,
+      "unit": "px",
+      "label": "Bottom margin"
+    },
+    {
+      "type": "select",
+      "id": "mobile_content_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_visibility",
+      "label": "Visible on mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "color",
+      "id": "custom_bg",
+      "label": "Custom section background"
+    },
+    {
+      "type": "color_background",
+      "id": "custom_gradient",
+      "label": "Custom gradient"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_animation",
+      "label": "Enable animation",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "animation_type",
+      "label": "Animation type",
+      "options": [
+        {
+          "value": "fade",
+          "label": "Fade"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade up"
+        },
+        {
+          "value": "slide_up",
+          "label": "Slide up"
+        },
+        {
+          "value": "slide_left",
+          "label": "Slide left"
+        },
+        {
+          "value": "slide_right",
+          "label": "Slide right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom"
+        }
+      ],
+      "default": "fade_up"
+    },
+    {
+      "type": "range",
+      "id": "animation_speed",
+      "min": 100,
+      "max": 2000,
+      "step": 100,
+      "default": 600,
+      "unit": "ms",
+      "label": "Animation speed"
+    },
+    {
+      "type": "range",
+      "id": "animation_delay",
+      "min": 0,
+      "max": 1000,
+      "step": 100,
+      "default": 0,
+      "unit": "ms",
+      "label": "Animation delay"
+    },
+    {
+      "type": "checkbox",
+      "id": "stagger_blocks",
+      "label": "Stagger blocks",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "respect_reduced_motion",
+      "label": "Respect reduced motion",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Advanced"
+    },
+    {
+      "type": "text",
+      "id": "custom_class",
+      "label": "Custom section class"
+    },
+    {
+      "type": "text",
+      "id": "section_id",
+      "label": "Section anchor ID"
+    },
+    {
+      "type": "checkbox",
+      "id": "overflow_hidden",
+      "label": "Hide overflow",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_when_empty",
+      "label": "Hide section when empty",
+      "default": false
+    }
+  ],
+  "max_blocks": 10,
+  "blocks": [
+    {
+      "type": "hotspot",
+      "name": "Product Hotspot",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "text",
+          "id": "hotspot_label",
+          "label": "Hotspot aria label",
+          "default": "View product"
+        },
+        {
+          "type": "range",
+          "id": "horizontal_position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "label": "Horizontal position",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "vertical_position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "label": "Vertical position",
+          "default": 50
+        },
+        {
+          "type": "checkbox",
+          "id": "pulse_animation",
+          "label": "Enable pulse animation",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop the Look",
+      "blocks": [
+        {
+          "type": "hotspot",
+          "settings": {
+            "horizontal_position": 40,
+            "vertical_position": 30
+          }
+        },
+        {
+          "type": "hotspot",
+          "settings": {
+            "horizontal_position": 60,
+            "vertical_position": 60
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

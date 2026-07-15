@@ -1,0 +1,279 @@
+{{ 'section-collection-list.css' | asset_url | stylesheet_tag }}
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  .editorial-grid--{{ section.id }} {
+    display: grid;
+    grid-template-columns: repeat({{ section.settings.columns_mobile }}, 1fr);
+    gap: 1rem;
+    grid-auto-flow: dense;
+  }
+  @media screen and (min-width: 750px) {
+    .editorial-grid--{{ section.id }} {
+      grid-template-columns: repeat({{ section.settings.columns_desktop }}, 1fr);
+      gap: 2rem;
+    }
+  }
+
+  {%- if section.settings.featured_first_card -%}
+    @media screen and (min-width: 750px) {
+      .editorial-grid--{{ section.id }} .editorial-grid__item:first-child {
+        grid-column: span 2;
+        grid-row: span 2;
+      }
+    }
+  {%- endif -%}
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
+  <div class="page-width">
+    
+    {%- if section.settings.title != blank -%}
+      <div class="title-wrapper title-wrapper--no-top-margin center">
+        <h2 class="{{ section.settings.heading_size }}">{{ section.settings.title | escape }}</h2>
+        {%- if section.settings.description != blank -%}
+          <div class="rte" style="margin-top: 1rem;">{{ section.settings.description }}</div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="editorial-grid--{{ section.id }}">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign collection = block.settings.collection
+          assign collection_image = block.settings.custom_image | default: collection.image | default: collection.products.first.featured_image
+          assign title = block.settings.custom_title | default: collection.title | default: 'Editorial Block'
+        -%}
+        
+        <div class="editorial-grid__item" {{ block.shopify_attributes }} style="{% unless section.settings.featured_first_card and forloop.first %}grid-column: span {{ block.settings.column_span }}; grid-row: span {{ block.settings.row_span }};{% endunless %}">
+          <a {% if collection != blank %}href="{{ collection.url }}"{% else %}role="link" aria-disabled="true"{% endif %} class="card card--media" style="height: 100%; min-height: 300px;">
+            <div class="card__inner" style="height: 100%;">
+              <div class="card__media" style="height: 100%;">
+                {%- if collection_image != blank -%}
+                  <div class="media media--transparent media--hover-effect {% if block.settings.mobile_image != blank %}small-hide{% endif %}" style="height: 100%;">
+                    <img
+                      src="{{ collection_image | image_url: width: 1500 }}"
+                      alt="{{ title | escape }}"
+                      width="{{ collection_image.width }}"
+                      height="{{ collection_image.height }}"
+                      loading="lazy"
+                      class="motion-reduce zoom"
+                      style="object-fit: cover; height: 100%; width: 100%;"
+                    >
+                  </div>
+                  {%- if block.settings.mobile_image != blank -%}
+                    <div class="media media--transparent media--hover-effect medium-hide large-up-hide" style="height: 100%;">
+                      <img
+                        src="{{ block.settings.mobile_image | image_url: width: 750 }}"
+                        alt="{{ title | escape }}"
+                        width="{{ block.settings.mobile_image.width }}"
+                        height="{{ block.settings.mobile_image.height }}"
+                        loading="lazy"
+                        class="motion-reduce zoom"
+                        style="object-fit: cover; height: 100%; width: 100%;"
+                      >
+                    </div>
+                  {%- endif -%}
+                {%- else -%}
+                  <div class="media media--transparent" style="height: 100%;">
+                    {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg placeholder' }}
+                  </div>
+                {%- endif -%}
+                
+                <div class="card__overlay" style="background: rgba(0,0,0,{{ block.settings.overlay_opacity | default: section.settings.overlay_opacity | divided_by: 100.0 }}); position: absolute; inset: 0;"></div>
+              </div>
+
+              <div class="card__content card__content--bottom-center" style="position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 2rem; color: #fff;">
+                <div class="card__information" style="text-align: center; z-index: 2;">
+                  <h3 class="h3" style="color: #fff; margin: 0 0 1rem;">{{ title | escape }}</h3>
+                  
+                  {%- if block.settings.button_label != blank -%}
+                    <span class="button button--secondary button--small">{{ block.settings.button_label | escape }}</span>
+                  {%- endif -%}
+                </div>
+              </div>
+            </div>
+          </a>
+        </div>
+      {%- endfor -%}
+    </div>
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Editorial grid",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "default": "Editorial Grid",
+      "label": "Heading"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "options": [
+        { "value": "h2", "label": "Small" },
+        { "value": "h1", "label": "Medium" },
+        { "value": "h0", "label": "Large" }
+      ],
+      "default": "h1",
+      "label": "Heading size"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "checkbox",
+      "id": "featured_first_card",
+      "default": true,
+      "label": "Make first card span 2x2"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4,
+      "label": "Desktop Columns"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "options": [
+        { "value": "1", "label": "1 Column" },
+        { "value": "2", "label": "2 Columns" }
+      ],
+      "default": "1",
+      "label": "Mobile Columns"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 20,
+      "label": "Default overlay opacity"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection Block",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_image",
+          "label": "Desktop image override"
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "Mobile image override"
+        },
+        {
+          "type": "text",
+          "id": "custom_title",
+          "label": "Heading override"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "default": "Shop Now"
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "default": 20,
+          "label": "Block overlay opacity"
+        },
+        {
+          "type": "range",
+          "id": "column_span",
+          "min": 1,
+          "max": 4,
+          "step": 1,
+          "default": 1,
+          "label": "Desktop Column Span"
+        },
+        {
+          "type": "range",
+          "id": "row_span",
+          "min": 1,
+          "max": 4,
+          "step": 1,
+          "default": 1,
+          "label": "Desktop Row Span"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Editorial grid",
+      "blocks": [
+        { "type": "collection" },
+        { "type": "collection" },
+        { "type": "collection" },
+        { "type": "collection" },
+        { "type": "collection" }
+      ]
+    }
+  ]
+}
+{% endschema %}

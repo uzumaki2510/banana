@@ -1,0 +1,70 @@
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .blog-tags { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 3rem; justify-content: center; }
+  .blog-tags a { text-decoration: none; padding: 0.5rem 1.5rem; border: 1px solid rgba(var(--color-foreground),0.1); border-radius: 2rem; color: inherit; }
+  .blog-tags a.active { background: rgb(var(--color-foreground)); color: rgb(var(--color-background)); }
+{%- endstyle -%}
+
+<div class="page-width" style="padding: 5rem 0;">
+  <h1 class="main-page-title page-title h0 center">{{ blog.title | escape }}</h1>
+
+  {%- if blog.all_tags.size > 0 -%}
+    <div class="blog-tags">
+      <a href="{{ blog.url }}" class="{% if current_tags == blank %}active{% endif %}">All</a>
+      {%- for tag in blog.all_tags -%}
+        <a href="{{ blog.url }}/tagged/{{ tag | handle }}" class="{% if current_tags contains tag %}active{% endif %}">{{ tag }}</a>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+
+  {%- paginate blog.articles by section.settings.posts_per_page -%}
+    <div class="blog-articles grid grid--1-col grid--{{ section.settings.columns_desktop }}-col-desktop">
+      {%- for article in blog.articles -%}
+        <div class="grid__item">
+          <div class="card-wrapper">
+            <div class="card card--article">
+              {%- if article.image -%}
+                <div class="card__media" style="aspect-ratio: 16/9; overflow: hidden; border-radius: 4px; margin-bottom: 1.5rem;">
+                  <img src="{{ article.image | image_url: width: 700 }}" alt="{{ article.image.alt | escape }}" loading="lazy" width="100%" height="auto" style="object-fit: cover; width: 100%; height: 100%;">
+                </div>
+              {%- endif -%}
+              <div class="card__content">
+                <div class="article-card__info caption-with-letter-spacing h5" style="margin-bottom: 1rem; opacity: 0.7;">
+                  {%- if section.settings.show_date -%}<span>{{ article.published_at | time_tag: format: 'date' }}</span>{%- endif -%}
+                  {%- if section.settings.show_author and section.settings.show_date -%} <span aria-hidden="true">&middot;</span> {%- endif -%}
+                  {%- if section.settings.show_author -%}<span>{{ article.author }}</span>{%- endif -%}
+                </div>
+                <h3 class="card__heading h4" style="margin-bottom: 1rem;">
+                  <a href="{{ article.url }}" class="full-unstyled-link">{{ article.title | escape }}</a>
+                </h3>
+                {%- if section.settings.show_excerpt -%}
+                  <p class="article-card__excerpt rte">{{ article.excerpt_or_content | strip_html | truncatewords: 30 }}</p>
+                {%- endif -%}
+              </div>
+            </div>
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+
+    {%- if paginate.pages > 1 -%}
+      {% render 'pagination', paginate: paginate %}
+    {%- endif -%}
+  {%- endpaginate -%}
+</div>
+
+{% schema %}
+{
+  "name": "Blog posts",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "range", "id": "columns_desktop", "min": 1, "max": 4, "step": 1, "default": 3, "label": "Desktop columns" },
+    { "type": "range", "id": "posts_per_page", "min": 3, "max": 24, "step": 3, "default": 9, "label": "Posts per page" },
+    { "type": "checkbox", "id": "show_date", "default": true, "label": "Show date" },
+    { "type": "checkbox", "id": "show_author", "default": false, "label": "Show author" },
+    { "type": "checkbox", "id": "show_excerpt", "default": true, "label": "Show excerpt" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,206 @@
+/* component-variant-picker.css */
+
+.product-variant-picker {
+  display: block;
+}
+
+.product-option {
+  margin-block: 1.6rem;
+}
+
+.product-option__header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.8rem;
+}
+
+.product-option__label {
+  font-weight: 600;
+  font-size: 1.4rem;
+  text-transform: capitalize;
+}
+
+.product-option__selected-value {
+  font-size: 1.4rem;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.product-option__values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.product-option__value-wrapper {
+  position: relative;
+}
+
+.product-option__input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.product-option__button {
+  min-width: var(--size-button-min-width, 44px);
+  min-height: var(--size-button-height, 42px);
+  padding: 0.8rem 1.2rem;
+  border: 1px solid rgba(var(--color-foreground), 0.25);
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+  font-size: 1.4rem;
+}
+
+.product-option__button:hover {
+  border-color: rgba(var(--color-foreground), 0.6);
+}
+
+.product-option__input:focus-visible + .product-option__button {
+  outline: 2px solid rgb(var(--color-foreground));
+  outline-offset: 3px;
+}
+
+.product-option__input:checked + .product-option__button {
+  background: rgb(var(--color-foreground));
+  color: rgb(var(--color-background));
+  border-color: rgb(var(--color-foreground));
+}
+
+/* Shapes */
+.product-option__button--square {
+  border-radius: 0;
+}
+
+.product-option__button--rectangle {
+  border-radius: 2px;
+}
+
+.product-option__button--rounded {
+  border-radius: 8px;
+}
+
+.product-option__button--pill {
+  border-radius: 999px;
+}
+
+/* Swatches */
+.product-option__button--swatch {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  min-width: 3.6rem;
+  min-height: 3.6rem;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-option__button--swatch:hover {
+  border-color: transparent;
+}
+
+.product-option__input:checked + .product-option__button--swatch {
+  border-color: rgb(var(--color-foreground));
+  background: transparent;
+}
+
+.product-option__swatch {
+  width: 2.8rem;
+  height: 2.8rem;
+  display: block;
+  border-radius: 50%;
+  background: var(--swatch-color, transparent);
+  border: 1px solid rgba(var(--color-foreground), 0.2);
+  object-fit: cover;
+}
+
+/* Disabled & Sold out */
+.product-option__button.is-sold-out,
+.product-option__input:disabled + .product-option__button {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.product-option__button.is-sold-out {
+  position: relative;
+  overflow: hidden;
+}
+
+.product-option__button:not(.product-option__button--swatch).is-sold-out::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: translateY(-50%) rotate(-15deg);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.product-option__button.is-unavailable {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Dropdown */
+.product-option__select-wrapper {
+  position: relative;
+  max-width: 30rem;
+}
+
+.product-option__select {
+  width: 100%;
+  min-height: 44px;
+  padding: 1.2rem 4rem 1.2rem 1.5rem;
+  border: 1px solid rgba(var(--color-foreground), 0.2);
+  background-color: transparent;
+  border-radius: 2px;
+  font-size: 1.4rem;
+  color: rgb(var(--color-foreground));
+  appearance: none;
+  cursor: pointer;
+}
+
+.product-option__select-wrapper svg {
+  position: absolute;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.2rem;
+  pointer-events: none;
+}
+
+@media screen and (max-width: 749px) {
+  .product-option__values {
+    gap: 0.6rem;
+  }
+
+  .product-option__button {
+    min-height: var(--size-button-height, 42px);
+    padding: 0.7rem 1rem;
+  }
+}

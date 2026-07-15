@@ -1,0 +1,77 @@
+<article class="article-template" itemscope itemtype="http://schema.org/BlogPosting">
+  <div class="page-width page-width--narrow" style="padding: 5rem 0;">
+    
+    <header class="page-header center" style="margin-bottom: 4rem;">
+      <h1 class="article-template__title h0" itemprop="headline">{{ article.title | escape }}</h1>
+      <div class="article-template__meta caption-with-letter-spacing" style="margin-top: 1.5rem; opacity: 0.7;">
+        {%- if section.settings.show_date -%}
+          <span itemprop="dateCreated pubdate datePublished">{{ article.published_at | time_tag: format: 'date' }}</span>
+        {%- endif -%}
+        {%- if section.settings.show_author and section.settings.show_date -%} <span aria-hidden="true">&middot;</span> {%- endif -%}
+        {%- if section.settings.show_author -%}
+          <span itemprop="author" itemscope itemtype="http://schema.org/Person">
+            <span itemprop="name">{{ article.author }}</span>
+          </span>
+        {%- endif -%}
+        {%- if section.settings.show_reading_time -%}
+          {%- assign reading_time = article.content | strip_html | split: ' ' | size | divided_by: 200 | ceil -%}
+          {%- if reading_time == 0 -%}{%- assign reading_time = 1 -%}{%- endif -%}
+          <span aria-hidden="true">&middot;</span> <span>{{ reading_time }} min read</span>
+        {%- endif -%}
+      </div>
+    </header>
+
+    {%- if article.image -%}
+      <div class="article-template__hero-container" itemprop="image" style="margin-bottom: 4rem;">
+        <img src="{{ article.image | image_url: width: 1200 }}" alt="{{ article.image.alt | escape }}" loading="eager" width="100%" height="auto" style="border-radius: 4px;">
+      </div>
+    {%- endif -%}
+
+    <div class="article-template__content rte" itemprop="articleBody">
+      {{ article.content }}
+    </div>
+
+    {%- if section.settings.show_social_sharing -%}
+      <div class="article-template__social-sharing center" style="margin-top: 5rem; padding-top: 3rem; border-top: 1px solid rgba(var(--color-foreground),0.1);">
+        <p>Share this article:</p>
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+          <a href="//www.facebook.com/sharer.php?u={{ shop.url | append: article.url }}" class="button button--secondary" target="_blank">Facebook</a>
+          <a href="//twitter.com/share?text={{ article.title | url_param_escape }}&amp;url={{ shop.url | append: article.url }}" class="button button--secondary" target="_blank">Twitter</a>
+          <a href="//pinterest.com/pin/create/button/?url={{ shop.url | append: article.url }}&amp;media={{ article.image | image_url: width: 1024 }}&amp;description={{ article.title | url_param_escape }}" class="button button--secondary" target="_blank">Pinterest</a>
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.show_next_prev and blog.next_article or blog.previous_article -%}
+      <div class="article-template__navigation" style="margin-top: 5rem; display: flex; justify-content: space-between;">
+        {%- if blog.previous_article -%}
+          <a href="{{ blog.previous_article }}" class="button button--secondary">&larr; Previous Post</a>
+        {%- else -%}
+          <div></div>
+        {%- endif -%}
+        {%- if blog.next_article -%}
+          <a href="{{ blog.next_article }}" class="button button--secondary">Next Post &rarr;</a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+  </div>
+</article>
+
+
+
+{% schema %}
+{
+  "name": "Blog post",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "checkbox", "id": "show_date", "default": true, "label": "Show date" },
+    { "type": "checkbox", "id": "show_author", "default": true, "label": "Show author" },
+    { "type": "checkbox", "id": "show_reading_time", "default": true, "label": "Show reading time estimate" },
+    { "type": "checkbox", "id": "show_social_sharing", "default": true, "label": "Show social sharing buttons" },
+    { "type": "checkbox", "id": "show_next_prev", "default": true, "label": "Show next/previous article links" },
+    { "type": "checkbox", "id": "enable_structured_data", "default": true, "label": "Enable SEO Structured Data" }
+  ]
+}
+{% endschema %}

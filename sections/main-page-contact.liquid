@@ -1,0 +1,110 @@
+{{ 'customer.css' | asset_url | stylesheet_tag }}
+<div class="color-{{ section.settings.color_scheme }} gradient">
+  <div class="page-width page-width--narrow" style="padding: 5rem 0;">
+    <h1 class="main-page-title page-title h0">{{ page.title | escape }}</h1>
+    
+    {%- if section.settings.image != blank -%}
+      <div style="margin-bottom: 3rem;">
+        <img src="{{ section.settings.image | image_url: width: 1000 }}" alt="{{ section.settings.image.alt | escape }}" loading="lazy" width="100%" height="auto" style="border-radius: 4px;">
+      </div>
+    {%- endif -%}
+
+    {%- if page.content != blank -%}
+      <div class="rte" style="margin-bottom: 3rem;">{{ page.content }}</div>
+    {%- endif -%}
+
+    {%- form 'contact', id: 'ContactForm', class: 'customer' -%}
+      {%- if form.posted_successfully? -%}
+        <h2 class="form-status form-status-list form__message" tabindex="-1" autofocus>
+          Thanks for contacting us. We'll get back to you as soon as possible.
+        </h2>
+      {%- elsif form.errors -%}
+        <div class="form__message">
+          <h2 class="form-status caption-large text-body" role="alert" tabindex="-1" autofocus>
+            Please adjust the following:
+          </h2>
+        </div>
+        <ul class="form-status-list caption-large" role="list">
+          <li>
+            <a href="#ContactForm-email" class="link">
+              {{ form.errors.translated_fields['email'] | capitalize }} {{ form.errors.messages['email'] }}
+            </a>
+          </li>
+        </ul>
+      {%- endif -%}
+
+      <div class="contact__fields" style="display: flex; gap: 2rem; margin-bottom: 1.5rem;">
+        <div class="field" style="flex: 1;">
+          <input class="field__input" autocomplete="name" type="text" id="ContactForm-name" name="contact[{{ 'templates.contact.form.name' | t }}]" value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}" placeholder="Name">
+          <label class="field__label" for="ContactForm-name">Name</label>
+        </div>
+        <div class="field field--with-error" style="flex: 1;">
+          <input
+            autocomplete="email"
+            type="email"
+            id="ContactForm-email"
+            class="field__input"
+            name="contact[email]"
+            spellcheck="false"
+            autocapitalize="off"
+            value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
+            aria-required="true"
+            {% if form.errors contains 'email' %}
+              aria-invalid="true"
+              aria-describedby="ContactForm-email-error"
+            {% endif %}
+            placeholder="Email"
+          >
+          <label class="field__label" for="ContactForm-email">Email <span aria-hidden="true">*</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <input type="tel" id="ContactForm-phone" class="field__input" autocomplete="tel" name="contact[{{ 'templates.contact.form.phone' | t }}]" pattern="[0-9\-]*" value="{% if form.phone %}{{ form.phone }}{% elsif customer %}{{ customer.phone }}{% endif %}" placeholder="Phone number">
+        <label class="field__label" for="ContactForm-phone">Phone number</label>
+      </div>
+      
+      <div class="field">
+        <input type="text" id="ContactForm-order" class="field__input" name="contact[order_number]" placeholder="Order number">
+        <label class="field__label" for="ContactForm-order">Order number</label>
+      </div>
+
+      <div class="field">
+        <textarea
+          rows="10"
+          id="ContactForm-body"
+          class="text-area field__input"
+          name="contact[{{ 'templates.contact.form.comment' | t }}]"
+          placeholder="Message"
+          style="padding-top: 1.5rem;"
+        >
+          {{- form.body -}}
+        </textarea>
+        <label class="field__label" for="ContactForm-body">Message</label>
+      </div>
+
+      <div class="contact__button">
+        <button type="submit" class="button">Send</button>
+      </div>
+    {%- endform -%}
+
+    {%- if section.settings.custom_liquid != blank -%}
+      <div style="margin-top: 5rem;">
+        {{ section.settings.custom_liquid }}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Contact form",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "image_picker", "id": "image", "label": "Optional Image" },
+    { "type": "liquid", "id": "custom_liquid", "label": "Custom liquid (e.g. Map iframe)", "info": "Add map iframe or other HTML code here." }
+  ]
+}
+{% endschema %}

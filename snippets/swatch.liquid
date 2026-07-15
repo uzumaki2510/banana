@@ -1,0 +1,38 @@
+{% comment %}
+  Renders a single swatch element (used primarily for colors).
+
+  Accepts:
+  - value: {String} The string value of the variant option (e.g., "Navy Blue")
+  - image: {Object} Optional. The featured media object associated with this variant.
+{% endcomment %}
+
+{%- liquid
+  assign color_swatch = value | downcase | handleize
+  
+  # Basic color mapping fallback if no image is provided or if we want pure CSS colors
+  assign bg_color = color_swatch
+  if color_swatch == 'navy-blue' or color_swatch == 'navy'
+    assign bg_color = '#000080'
+  elsif color_swatch == 'maroon'
+    assign bg_color = '#800000'
+  elsif color_swatch == 'mustard'
+    assign bg_color = '#ffdb58'
+  elsif color_swatch == 'olive'
+    assign bg_color = '#808000'
+  endif
+-%}
+
+<span 
+  class="swatch" 
+  style="
+    {% if image != blank %}
+      background-image: url({{ image | image_url: width: 100 }});
+      background-size: cover;
+      background-position: center;
+    {% else %}
+      background-color: {{ bg_color }};
+      /* Fallback to CSS variable if user defines custom hexes in their css */
+      background-color: var(--swatch-{{ color_swatch }}, {{ bg_color }});
+    {% endif %}
+  "
+></span>

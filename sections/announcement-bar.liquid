@@ -1,0 +1,303 @@
+{{ 'component-slideshow.css' | asset_url | stylesheet_tag }}
+{{ 'component-slider.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'announcement-bar.js' | asset_url }}" defer="defer"></script>
+
+{%- style -%}
+  .announcement-bar-section {
+    {%- if section.settings.sticky -%}
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    {%- endif -%}
+  }
+  .utility-bar {
+    min-height: {{ section.settings.bar_height }}px;
+  }
+  .announcement-bar__message {
+    font-size: {{ section.settings.text_size }}px;
+    margin: 0;
+    padding: 1rem 2rem;
+  }
+  .announcement-bar__close {
+    position: absolute;
+    right: 1.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    z-index: 2;
+  }
+  .announcement-bar__close svg {
+    width: 18px;
+    height: 18px;
+    max-width: 18px;
+    max-height: 18px;
+  }
+  @media screen and (max-width: 749px) {
+    {%- if section.settings.mobile_visibility == false -%}
+      .announcement-bar-section { display: none !important; }
+    {%- endif -%}
+  }
+  @media screen and (min-width: 750px) {
+    {%- if section.settings.desktop_visibility == false -%}
+      .announcement-bar-section { display: none !important; }
+    {%- endif -%}
+  }
+{%- endstyle -%}
+
+{%- if section.blocks.size > 0 -%}
+  <announcement-bar 
+    id="AnnouncementBar-{{ section.id }}"
+    class="utility-bar color-{{ section.settings.color_scheme }} gradient" 
+    data-dismissible="{{ section.settings.enable_close }}"
+    data-pause-on-hover="{{ section.settings.pause_on_hover }}"
+  >
+    <div class="page-width" style="position: relative;">
+      
+      {%- if section.blocks.size == 1 -%}
+        <div class="announcement-bar" role="region" aria-label="{{ 'sections.header.announcement' | t }}" {{ section.blocks.first.shopify_attributes }}>
+          {%- if section.blocks.first.settings.text != blank -%}
+            {%- if section.blocks.first.settings.link != blank -%}
+              <a href="{{ section.blocks.first.settings.link }}" class="announcement-bar__link link link--text focus-inset animate-arrow">
+            {%- endif -%}
+            <div class="announcement-bar__message center">
+              {%- if section.blocks.first.settings.icon != blank -%}
+                <span class="announcement-icon" style="margin-right: 8px; vertical-align: middle;">
+                  {{ section.blocks.first.settings.icon | image_url: width: 20 | image_tag: loading: 'lazy' }}
+                </span>
+              {%- endif -%}
+              <span>{{ section.blocks.first.settings.text | escape }}</span>
+            </div>
+            {%- if section.blocks.first.settings.link != blank -%}
+              </a>
+            {%- endif -%}
+          {%- endif -%}
+        </div>
+
+      {%- else -%}
+        <slideshow-component
+          class="announcement-bar"
+          role="region"
+          aria-roledescription="{{ 'sections.announcements.carousel' | t }}"
+          aria-label="{{ 'sections.announcements.announcement_bar' | t }}"
+        >
+          <div class="announcement-bar-slider slider-buttons">
+            {%- if section.settings.show_arrows -%}
+              <button type="button" class="slider-button slider-button--prev" name="previous" aria-label="{{ 'sections.announcements.previous_announcement' | t }}" aria-controls="Slider-{{ section.id }}">
+                <span class="svg-wrapper">{{- 'icon-caret.svg' | inline_asset_content -}}</span>
+              </button>
+            {%- endif -%}
+            
+            <div
+              class="grid grid--1-col slider slider--everywhere"
+              id="Slider-{{ section.id }}"
+              aria-live="polite"
+              aria-atomic="true"
+              data-autoplay="{{ section.settings.auto_rotate }}"
+              data-speed="{{ section.settings.change_slides_speed }}"
+            >
+              {%- for block in section.blocks -%}
+                <div
+                  class="slideshow__slide slider__slide grid__item grid--1-col"
+                  id="Slide-{{ section.id }}-{{ forloop.index }}"
+                  {{ block.shopify_attributes }}
+                  role="group"
+                  aria-roledescription="{{ 'sections.announcements.announcement' | t }}"
+                  aria-label="{{ forloop.index }} {{ 'general.slider.of' | t }} {{ forloop.length }}"
+                  tabindex="-1"
+                >
+                  <div class="announcement-bar__announcement center" role="region" aria-label="{{ 'sections.header.announcement' | t }}">
+                    {%- if block.settings.text != blank -%}
+                      {%- if block.settings.link != blank -%}
+                        <a href="{{ block.settings.link }}" class="announcement-bar__link link link--text focus-inset animate-arrow">
+                      {%- endif -%}
+                      <div class="announcement-bar__message">
+                        {%- if block.settings.icon != blank -%}
+                          <span class="announcement-icon" style="margin-right: 8px; vertical-align: middle;">
+                            {{ block.settings.icon | image_url: width: 20 | image_tag: loading: 'lazy' }}
+                          </span>
+                        {%- endif -%}
+                        <span>{{ block.settings.text | escape }}</span>
+                      </div>
+                      {%- if block.settings.link != blank -%}
+                        </a>
+                      {%- endif -%}
+                    {%- endif -%}
+                  </div>
+                </div>
+              {%- endfor -%}
+            </div>
+            
+            {%- if section.settings.show_arrows -%}
+              <button type="button" class="slider-button slider-button--next" name="next" aria-label="{{ 'sections.announcements.next_announcement' | t }}" aria-controls="Slider-{{ section.id }}">
+                <span class="svg-wrapper">{{- 'icon-caret.svg' | inline_asset_content -}}</span>
+              </button>
+            {%- endif -%}
+          </div>
+          
+          {%- if section.settings.show_dots -%}
+            <div class="slider-counter caption">
+              <span class="slider-counter--current">1</span>
+              <span aria-hidden="true"> / </span>
+              <span class="visually-hidden">{{ 'general.slider.of' | t }}</span>
+              <span class="slider-counter--total">{{ section.blocks.size }}</span>
+            </div>
+          {%- endif -%}
+        </slideshow-component>
+      {%- endif -%}
+
+      {%- if section.settings.enable_close -%}
+        <button type="button" class="announcement-bar__close" aria-label="Close announcement">
+          {{- 'icon-close.svg' | inline_asset_content -}}
+        </button>
+      {%- endif -%}
+    </div>
+  </announcement-bar>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "max_blocks": 12,
+  "class": "announcement-bar-section",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "desktop_visibility",
+      "label": "Show on desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_visibility",
+      "label": "Show on mobile",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "Enable sticky bar",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_close",
+      "label": "Enable close button",
+      "info": "Dismissed state is remembered for the session",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Slider Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_rotate",
+      "label": "Auto-rotate messages",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "change_slides_speed",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "label": "Change slides every",
+      "default": 5
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause on hover",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show dots",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Styling"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-4"
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Text size",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "bar_height",
+      "min": 30,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "label": "Minimum bar height",
+      "default": 40
+    }
+  ],
+  "blocks": [
+    {
+      "type": "announcement",
+      "name": "Announcement",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "default": "Welcome to our store",
+          "label": "Text"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Custom Icon"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement bar",
+      "blocks": [
+        {
+          "type": "announcement"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

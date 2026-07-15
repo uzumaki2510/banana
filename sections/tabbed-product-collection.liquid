@@ -1,0 +1,299 @@
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+{{ 'component-product-grid.css' | asset_url | stylesheet_tag }}
+
+<style>
+  .tabbed-collection__tabs {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+  .tabbed-collection__tab {
+    background: none;
+    border: none;
+    padding: 0 0 0.5rem;
+    cursor: pointer;
+    font-size: calc(var(--font-heading-scale) * 1.2rem);
+    text-transform: uppercase;
+    letter-spacing: 0.1rem;
+    color: rgba(var(--color-foreground), 0.6);
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s ease;
+  }
+  .tabbed-collection__tab.is-active,
+  .tabbed-collection__tab:hover {
+    color: rgb(var(--color-foreground));
+    border-bottom-color: rgb(var(--color-foreground));
+  }
+  .tabbed-collection__panel {
+    animation: fade-in 0.5s ease;
+  }
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+
+<div class="color-{{ section.settings.color_scheme }} gradient">
+  <div class="page-width section-{{ section.id }}-padding" style="padding-top: {{ section.settings.padding_top }}px; padding-bottom: {{ section.settings.padding_bottom }}px;">
+    <div class="tabbed-collection__header center">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="tabbed-collection__eyebrow caption-with-letter-spacing">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.title != blank -%}
+        <h2 class="tabbed-collection__title {{ section.settings.heading_size }}">{{ section.settings.title | escape }}</h2>
+      {%- endif -%}
+      {%- if section.settings.description != blank -%}
+        <div class="tabbed-collection__description rte">{{ section.settings.description }}</div>
+      {%- endif -%}
+    </div>
+
+    <tabbed-collection data-section-id="{{ section.id }}">
+      <div class="tabbed-collection__tabs center">
+        {%- for block in section.blocks -%}
+          <button type="button" class="tabbed-collection__tab {% if forloop.first %}is-active{% endif %}" data-tab-target="#Tab-{{ section.id }}-{{ forloop.index }}" {{ block.shopify_attributes }}>
+            {{ block.settings.tab_label | escape }}
+          </button>
+        {%- endfor -%}
+      </div>
+
+      <div class="tabbed-collection__content">
+        {%- for block in section.blocks -%}
+          <div id="Tab-{{ section.id }}-{{ forloop.index }}" class="tabbed-collection__panel {% if forloop.first %}is-active{% else %}hidden{% endif %}">
+            {%- assign collection = collections[block.settings.collection] -%}
+            {%- if collection != blank -%}
+              <ul class="grid grid--{{ section.settings.columns_mobile }}-col-tablet-down grid--{{ section.settings.columns_desktop }}-col-desktop">
+                {%- for product in collection.products limit: block.settings.product_limit -%}
+                  <li class="grid__item">
+                    {% render 'card-product',
+                      card_product: product,
+                      media_aspect_ratio: 'portrait',
+                      show_secondary_image: section.settings.show_secondary_image,
+                      show_vendor: section.settings.show_vendor,
+                      show_rating: section.settings.show_rating,
+                      show_quick_add: section.settings.enable_quick_add
+                    %}
+                  </li>
+                {%- endfor -%}
+              </ul>
+              {%- if block.settings.view_all_link != blank -%}
+                <div class="center collection-view-all" style="margin-top: 3rem;">
+                  <a href="{{ block.settings.view_all_link }}" class="button button--secondary">
+                    {{ block.settings.view_all_label | escape }}
+                  </a>
+                </div>
+              {%- endif -%}
+            {%- else -%}
+              <div class="center" style="padding: 4rem;">Select a collection to display products.</div>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    </tabbed-collection>
+  </div>
+</div>
+
+<script>
+  if (!customElements.get('tabbed-collection')) {
+    customElements.define('tabbed-collection', class TabbedCollection extends HTMLElement {
+      constructor() {
+        super();
+        this.tabs = this.querySelectorAll('.tabbed-collection__tab');
+        this.panels = this.querySelectorAll('.tabbed-collection__panel');
+        
+        this.tabs.forEach(tab => {
+          tab.addEventListener('click', (e) => this.handleTabClick(e));
+        });
+        
+        // Handle Shopify theme editor events
+        if (Shopify.designMode) {
+          document.addEventListener('shopify:block:select', (event) => {
+            const blockId = event.detail.blockId;
+            const targetTab = Array.from(this.tabs).find(tab => tab.hasAttribute('data-shopify-editor-block') && JSON.parse(tab.getAttribute('data-shopify-editor-block')).id === blockId);
+            if (targetTab) {
+              targetTab.click();
+            }
+          });
+        }
+      }
+
+      handleTabClick(e) {
+        const targetId = e.currentTarget.dataset.tabTarget;
+        
+        this.tabs.forEach(tab => tab.classList.remove('is-active'));
+        e.currentTarget.classList.add('is-active');
+
+        this.panels.forEach(panel => {
+          if (`#${panel.id}` === targetId) {
+            panel.classList.remove('hidden');
+            panel.classList.add('is-active');
+          } else {
+            panel.classList.add('hidden');
+            panel.classList.remove('is-active');
+          }
+        });
+      }
+    });
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Tabbed Product Collection",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "default": "Find your shape"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Shop Denim by Fit"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "options": [
+        { "value": "h2", "label": "t:sections.all.heading_size.options__1.label" },
+        { "value": "h1", "label": "t:sections.all.heading_size.options__2.label" },
+        { "value": "h0", "label": "t:sections.all.heading_size.options__3.label" }
+      ],
+      "default": "h1",
+      "label": "t:sections.all.heading_size.label"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4,
+      "label": "Products per row (desktop)"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "options": [
+        { "value": "1", "label": "1 column" },
+        { "value": "2", "label": "2 columns" }
+      ],
+      "default": "2",
+      "label": "Products per row (mobile)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_secondary_image",
+      "default": true,
+      "label": "Show second product image on hover"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "default": false,
+      "label": "Show product vendor"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "default": false,
+      "label": "Show product rating"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_quick_add",
+      "default": true,
+      "label": "Enable quick add button"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Collection Tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "tab_label",
+          "label": "Tab label",
+          "default": "Straight"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "range",
+          "id": "product_limit",
+          "min": 2,
+          "max": 12,
+          "step": 1,
+          "default": 4,
+          "label": "Product limit"
+        },
+        {
+          "type": "text",
+          "id": "view_all_label",
+          "label": "View all label",
+          "default": "View All"
+        },
+        {
+          "type": "url",
+          "id": "view_all_link",
+          "label": "View all link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Tabbed Product Collection",
+      "blocks": [
+        { "type": "tab", "settings": { "tab_label": "Straight Fit" } },
+        { "type": "tab", "settings": { "tab_label": "Baggy Fit" } },
+        { "type": "tab", "settings": { "tab_label": "Wide Leg" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

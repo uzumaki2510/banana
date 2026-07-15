@@ -1,0 +1,364 @@
+{% comment %}
+  Renders a product card
+
+  Accepts:
+  - card_product: {Object} Product Liquid object (optional)
+  - lazy_load: {Boolean} Image should be lazy loaded. Default: true
+  - section_id: {String} The ID of the section that contains this card.
+
+  Usage:
+  {% render 'card-product', card_product: product, section_id: section.id %}
+{% endcomment %}
+
+{{ 'component-rating.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign final_image_ratio = image_ratio | default: settings.card_image_ratio | default: 'portrait'
+  assign final_custom_ratio = custom_image_ratio | default: 125
+  assign final_mobile_ratio = mobile_image_ratio | default: 'same'
+  assign final_mobile_custom = mobile_custom_image_ratio | default: 125
+  assign final_image_fit = image_fit | default: settings.card_image_fit | default: 'cover'
+  assign final_image_position = image_position | default: 'center center'
+  assign final_equal_height = equal_image_height
+  if final_equal_height == null
+    assign final_equal_height = settings.card_equal_heights
+  endif
+  assign final_show_second = show_second_image
+  if final_show_second == null
+    assign final_show_second = settings.card_show_secondary_image
+  endif
+-%}
+
+
+{%- if card_product and card_product != empty -%}
+  {%- liquid
+    assign ratio = 1
+    if card_product.featured_media and settings.card_image_ratio == 'portrait'
+      assign ratio = 0.8
+    elsif card_product.featured_media and settings.card_image_ratio == 'landscape'
+      assign ratio = 1.333
+    elsif card_product.featured_media and settings.card_image_ratio == 'adapt'
+      assign ratio = card_product.featured_media.aspect_ratio
+    endif
+    if ratio == 0 or ratio == null
+      assign ratio = 1
+    endif
+
+    assign has_discount = false
+    assign discount_amount_money = 0
+    assign discount_percent = 0
+    if card_product.compare_at_price > card_product.price
+      assign has_discount = true
+      assign discount_amount_money = card_product.compare_at_price | minus: card_product.price
+      assign discount_percent = discount_amount_money | times: 100.0 | divided_by: card_product.compare_at_price | round
+    endif
+
+    assign is_new = false
+    assign is_bestseller = false
+    for tag in card_product.tags
+      assign tag_downcase = tag | downcase
+      if tag_downcase == 'new' or tag_downcase == 'badge:new'
+        assign is_new = true
+      endif
+      if tag_downcase == 'best seller' or tag_downcase == 'bestseller'
+        assign is_bestseller = true
+      endif
+    endfor
+
+    assign is_low_stock = false
+    assign total_inventory = 0
+    for variant in card_product.variants
+      if variant.inventory_management == 'shopify' and variant.inventory_policy == 'deny'
+        assign total_inventory = total_inventory | plus: variant.inventory_quantity
+      endif
+    endfor
+    if total_inventory > 0 and total_inventory <= settings.low_stock_threshold
+      assign is_low_stock = true
+    endif
+  -%}
+  
+  <div class="card-wrapper product-card-wrapper underline-links-hover {% if final_equal_height %}card-wrapper--equal-height{% endif %}">
+    <div class="card card--{{ settings.card_style }} card--{{ final_image_ratio }} card--media color-{{ settings.card_color_scheme }} gradient {% if settings.card_hover_lift %}card--hover-lift{% endif %}" style="--ratio-percent: {{ 1 | divided_by: ratio | times: 100 }}%;">
+      
+      <div class="card__inner {% if settings.card_style == 'standard' %}color-{{ settings.card_color_scheme }} gradient{% endif %} ratio" style="--ratio-percent: {{ 1 | divided_by: ratio | times: 100 }}%;">
+        {%- if card_product.featured_media -%}
+          <a href="{{ card_product.url }}" class="card__media">
+            <div class="product-card__media product-card__media--{{ final_image_ratio }} {% if final_equal_height %}product-card__media--equal{% endif %}" style="--card-custom-ratio: {{ final_custom_ratio }}%; --card-mobile-custom-ratio: {{ final_mobile_custom }}%; --card-image-fit: {{ final_image_fit }}; --card-image-position: {{ final_image_position }};" data-mobile-ratio="{{ final_mobile_ratio }}">
+              <img
+                srcset="{%- if card_product.featured_media.width >= 165 -%}{{ card_product.featured_media | image_url: width: 165 }} 165w,{%- endif -%}
+                  {%- if card_product.featured_media.width >= 360 -%}{{ card_product.featured_media | image_url: width: 360 }} 360w,{%- endif -%}
+                  {%- if card_product.featured_media.width >= 533 -%}{{ card_product.featured_media | image_url: width: 533 }} 533w,{%- endif -%}
+                  {%- if card_product.featured_media.width >= 720 -%}{{ card_product.featured_media | image_url: width: 720 }} 720w,{%- endif -%}
+                  {{ card_product.featured_media | image_url }} {{ card_product.featured_media.width }}w"
+                src="{{ card_product.featured_media | image_url: width: 533 }}"
+                sizes="(min-width: 1200px) 267px, (min-width: 990px) calc((100vw - 130px) / 4), (min-width: 750px) calc((100vw - 120px) / 3), calc((100vw - 35px) / 2)"
+                alt="{{ card_product.featured_media.alt | escape }}"
+                class="motion-reduce {% if settings.card_hover_zoom %}zoom{% endif %}"
+                {% unless lazy_load == false %}loading="lazy"{% endunless %}
+                width="{{ card_product.featured_media.width }}"
+                height="{{ card_product.featured_media.height }}"
+                
+              >
+
+              {%- if card_product.media[1] != nil and final_show_second -%}
+                <img
+                  srcset="{%- if card_product.media[1].width >= 165 -%}{{ card_product.media[1] | image_url: width: 165 }} 165w,{%- endif -%}
+                    {%- if card_product.media[1].width >= 360 -%}{{ card_product.media[1] | image_url: width: 360 }} 360w,{%- endif -%}
+                    {%- if card_product.media[1].width >= 533 -%}{{ card_product.media[1] | image_url: width: 533 }} 533w,{%- endif -%}
+                    {%- if card_product.media[1].width >= 720 -%}{{ card_product.media[1] | image_url: width: 720 }} 720w,{%- endif -%}
+                    {{ card_product.media[1] | image_url }} {{ card_product.media[1].width }}w"
+                  src="{{ card_product.media[1] | image_url: width: 533 }}"
+                  sizes="(min-width: 1200px) 267px, (min-width: 990px) calc((100vw - 130px) / 4), (min-width: 750px) calc((100vw - 120px) / 3), calc((100vw - 35px) / 2)"
+                  alt=""
+                  class="motion-reduce secondary-image"
+                  loading="lazy"
+                  width="{{ card_product.media[1].width }}"
+                  height="{{ card_product.media[1].height }}"
+                  
+                >
+              {%- endif -%}
+            </div>
+          </a>
+        {%- else -%}
+          <div class="card__media">
+            <div class="product-card__media product-card__media--{{ final_image_ratio }} {% if final_equal_height %}product-card__media--equal{% endif %}" style="--card-custom-ratio: {{ final_custom_ratio }}%; --card-mobile-custom-ratio: {{ final_mobile_custom }}%; --card-image-fit: {{ final_image_fit }}; --card-image-position: {{ final_image_position }};" data-mobile-ratio="{{ final_mobile_ratio }}">
+              {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+            </div>
+          </div>
+        {%- endif -%}
+
+        <div class="card__badge {{ settings.badge_position }}">
+          {%- if card_product.available == false -%}
+            <span class="badge badge--sold-out color-{{ settings.sold_out_badge_color_scheme }}">{{ 'products.product.sold_out' | t }}</span>
+          {%- elsif has_discount -%}
+            <span class="badge badge--sale color-{{ settings.sale_badge_color_scheme }}">
+              {{ 'products.product.on_sale' | t }} (-{{ discount_percent }}%)
+            </span>
+          {%- endif -%}
+          {%- if is_new and card_product.available -%}
+            <span class="badge badge--new color-inverse">New</span>
+          {%- endif -%}
+          {%- if is_bestseller and card_product.available -%}
+            <span class="badge badge--bestseller color-inverse">Best Seller</span>
+          {%- endif -%}
+          {%- if is_low_stock and card_product.available -%}
+            <span class="badge badge--low-stock color-inverse">Only {{ total_inventory }} left</span>
+          {%- endif -%}
+        </div>
+
+        <div class="card__actions-overlay">
+          {%- if settings.card_enable_wishlist -%}
+            <button class="card__action-btn card__action-btn--wishlist" aria-label="Add to wishlist" data-product-handle="{{ card_product.handle }}">
+              {{- 'icon-heart.svg' | inline_asset_content -}}
+            </button>
+          {%- endif -%}
+
+          {%- if settings.card_enable_quick_view -%}
+            <button class="card__action-btn card__action-btn--quick-view" aria-label="Quick view" data-product-url="{{ card_product.url }}">
+              {{- 'icon-eye.svg' | inline_asset_content -}}
+            </button>
+          {%- endif -%}
+        </div>
+
+      </div>
+
+      <div class="card__content">
+        <div class="card__information card__information--{{ settings.card_text_alignment }}">
+          
+          {%- if settings.card_show_vendor -%}
+            <span class="visually-hidden">{{ 'accessibility.vendor' | t }}</span>
+            <div class="caption-with-letter-spacing light">{{ card_product.vendor }}</div>
+          {%- endif -%}
+
+          {%- if settings.card_show_product_type and card_product.type != blank -%}
+            <div class="caption-with-letter-spacing light">{{ card_product.type }}</div>
+          {%- endif -%}
+
+          <h3 class="card__heading h5">
+            <a href="{{ card_product.url }}" class="full-unstyled-link">
+              {{ card_product.title | escape }}
+            </a>
+          </h3>
+
+          {%- if settings.card_show_subtitle and card_product.metafields.descriptors.subtitle != blank -%}
+            <div class="card__subtitle rte">{{ card_product.metafields.descriptors.subtitle }}</div>
+          {%- endif -%}
+
+          <div class="price-wrapper">
+            {% render 'price', product: card_product, price_class: '', show_compare_at_price: true %}
+            {%- if has_discount -%}
+              <span class="card__saved-amount caption">Save {{ discount_amount_money | money }}</span>
+            {%- endif -%}
+            {%- if card_product.selected_or_first_available_variant.unit_price_measurement -%}
+              <div class="unit-price caption">
+                <span class="visually-hidden">{{ 'products.product.price.unit_price' | t }}</span>
+                <span>{{ card_product.selected_or_first_available_variant.unit_price | money }}</span>
+                <span aria-hidden="true">/</span>
+                <span class="visually-hidden">&nbsp;{{ 'accessibility.unit_price_separator' | t }}&nbsp;</span>
+                <span>
+                  {%- if card_product.selected_or_first_available_variant.unit_price_measurement.reference_value != 1 -%}
+                    {{- card_product.selected_or_first_available_variant.unit_price_measurement.reference_value -}}
+                  {%- endif -%}
+                  {{ card_product.selected_or_first_available_variant.unit_price_measurement.reference_unit }}
+                </span>
+              </div>
+            {%- endif -%}
+          </div>
+
+          {%- if settings.card_show_rating and card_product.metafields.reviews.rating.value != blank -%}
+            {% liquid
+              assign rating_decimal = 0
+              assign decimal = card_product.metafields.reviews.rating.value.rating | modulo: 1
+              if decimal >= 0.3 and decimal <= 0.7
+                assign rating_decimal = 0.5
+              elsif decimal > 0.7
+                assign rating_decimal = 1
+              endif
+            %}
+            <div class="rating-wrapper">
+              <div class="rating" role="img" aria-label="{{ 'accessibility.star_reviews_info' | t: rating_value: card_product.metafields.reviews.rating.value, rating_max: card_product.metafields.reviews.rating.value.scale_max }}">
+                <span aria-hidden="true" class="rating-star" style="--rating: {{ card_product.metafields.reviews.rating.value.rating | floor }}; --rating-max: {{ card_product.metafields.reviews.rating.value.scale_max }}; --rating-decimal: {{ rating_decimal }};"></span>
+              </div>
+              <p class="rating-text caption">
+                <span aria-hidden="true">{{ card_product.metafields.reviews.rating.value }} / {{ card_product.metafields.reviews.rating.value.scale_max }}</span>
+              </p>
+              <p class="rating-count caption">
+                <span aria-hidden="true">({{ card_product.metafields.reviews.rating_count }})</span>
+              </p>
+            </div>
+          {%- endif -%}
+        </div>
+
+        {%- if settings.card_show_swatches or settings.card_show_sizes -%}
+          <div class="card__variants card__variants--{{ settings.card_text_alignment }}">
+            {%- for option in card_product.options_with_values -%}
+              {%- liquid
+                assign option_name_downcase = option.name | downcase
+                assign is_color = false
+                assign is_size = false
+                if option_name_downcase contains 'color' or option_name_downcase contains 'colour' or option_name_downcase contains 'shade'
+                  assign is_color = true
+                endif
+                if option_name_downcase contains 'size'
+                  assign is_size = true
+                endif
+              -%}
+
+              {%- if is_color and settings.card_show_swatches -%}
+                <div class="card__swatches">
+                  {%- for value in option.values -%}
+                    {%- if forloop.index <= settings.card_max_swatches -%}
+                      {%- assign swatch_bg = value | split: ' ' | last | downcase -%}
+                      <a href="{{ card_product.url }}?variant={{ value.variant.id }}" class="card__swatch" style="background-color: {{ swatch_bg }};" title="{{ value | escape }}"></a>
+                    {%- elsif forloop.index == option.values.size and option.values.size > settings.card_max_swatches -%}
+                      <a href="{{ card_product.url }}" class="card__swatch-more">+{{ option.values.size | minus: settings.card_max_swatches }}</a>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+
+              {%- if is_size and settings.card_show_sizes -%}
+                <div class="card__sizes">
+                  {%- for value in option.values -%}
+                    {%- if forloop.index <= settings.card_max_sizes -%}
+                      <a href="{{ card_product.url }}?variant={{ value.variant.id }}" class="card__size-btn {% if value.variant.available == false %}is-sold-out{% endif %}" title="{{ value | escape }}">{{ value | escape }}</a>
+                    {%- elsif forloop.index == option.values.size and option.values.size > settings.card_max_sizes -%}
+                      <a href="{{ card_product.url }}" class="card__size-more">+{{ option.values.size | minus: settings.card_max_sizes }}</a>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        {%- if settings.card_enable_quick_add -%}
+          <div class="quick-add no-js-hidden">
+            {%- if card_product.variants.size > 1 -%}
+              <quick-add-modal-opener data-modal="#QuickAdd-{{ card_product.id }}">
+                <button
+                  id="quick-add-modal-btn-{{ card_product.id }}"
+                  type="button"
+                  class="button button--secondary button--full-width"
+                  aria-haspopup="dialog"
+                  {% if card_product.available == false %}disabled{% endif %}
+                >
+                  {{ 'products.product.choose_options' | t }}
+                </button>
+              </quick-add-modal-opener>
+              <quick-add-modal id="QuickAdd-{{ card_product.id }}" class="quick-add-modal">
+                <div role="dialog" aria-label="{{ 'products.product.choose_product_options' | t: product_name: card_product.title | escape }}" aria-modal="true" class="quick-add-modal__content global-settings-popup" tabindex="-1">
+                  <button id="ModalClose-{{ card_product.id }}" type="button" class="quick-add-modal__toggle" aria-label="{{ 'accessibility.close' | t }}">
+                    {{- 'icon-close.svg' | inline_asset_content -}}
+                  </button>
+                  <div id="QuickAddInfo-{{ card_product.id }}" class="quick-add-modal__content-info">
+                    {% render 'quick-add-form', product: card_product %}
+                  </div>
+                </div>
+              </quick-add-modal>
+            {%- else -%}
+              <product-form>
+                {%- form 'product', card_product, class: 'form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+                  <input type="hidden" name="id" value="{{ card_product.selected_or_first_available_variant.id }}" disabled>
+                  <button
+                    type="submit"
+                    name="add"
+                    class="button button--secondary button--full-width"
+                    aria-haspopup="dialog"
+                    aria-live="polite"
+                    data-sold-out-message="true"
+                    {% if card_product.selected_or_first_available_variant.available == false %}
+                      disabled
+                    {% endif %}
+                  >
+                    <span>
+                      {%- if card_product.selected_or_first_available_variant.available -%}
+                        {{ 'products.product.add_to_cart' | t }}
+                      {%- else -%}
+                        {{ 'products.product.sold_out' | t }}
+                      {%- endif -%}
+                    </span>
+                    <span class="sold-out-message hidden">
+                      {{ 'products.product.sold_out' | t }}
+                    </span>
+                    <div class="loading-overlay__spinner hidden">
+                      <svg aria-hidden="true" focusable="false" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
+                        <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
+                      </svg>
+                    </div>
+                  </button>
+                  <div class="product-form__error-message-wrapper" role="alert" hidden>
+                    <span class="product-form__error-message"></span>
+                  </div>
+                {%- endform -%}
+              </product-form>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+        
+      </div>
+    </div>
+  </div>
+{%- else -%}
+  <div class="card-wrapper product-card-wrapper underline-links-hover">
+    <div class="card card--{{ final_image_ratio }} card--text color-{{ settings.card_color_scheme }} gradient">
+      <div class="card__inner">
+        <div class="card__media">
+          <div class="product-card__media product-card__media--{{ final_image_ratio }} {% if final_equal_height %}product-card__media--equal{% endif %}" style="--card-custom-ratio: {{ final_custom_ratio }}%; --card-mobile-custom-ratio: {{ final_mobile_custom }}%; --card-image-fit: {{ final_image_fit }}; --card-image-position: {{ final_image_position }};" data-mobile-ratio="{{ final_mobile_ratio }}">
+            {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg placeholder' }}
+          </div>
+        </div>
+      </div>
+      <div class="card__content">
+        <div class="card__information">
+          <h3 class="card__heading h5">
+            <a role="link" aria-disabled="true" class="full-unstyled-link">
+              {{ 'onboarding.product_title' | t }}
+            </a>
+          </h3>
+          {% render 'price' %}
+        </div>
+      </div>
+    </div>
+  </div>
+{%- endif -%}

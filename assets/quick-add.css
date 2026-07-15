@@ -1,0 +1,117 @@
+quick-add-modal {
+  box-sizing: border-box;
+  opacity: 0;
+  position: fixed;
+  visibility: hidden;
+  z-index: -1;
+  margin: 0 auto;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(var(--color-foreground), 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+quick-add-modal[open] {
+  opacity: 1;
+  visibility: visible;
+  z-index: 101;
+}
+
+.quick-add-modal__content {
+  background-color: rgb(var(--color-background));
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  border-radius: var(--popup-corner-radius, 1rem);
+  box-shadow: var(--popup-shadow-horizontal-offset) var(--popup-shadow-vertical-offset) var(--popup-shadow-blur-radius) rgba(var(--color-shadow), var(--popup-shadow-opacity));
+  transform: translateY(2rem);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  padding: 3rem;
+}
+
+quick-add-modal[open] .quick-add-modal__content {
+  transform: translateY(0);
+}
+
+.quick-add-modal__toggle {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 1rem;
+  color: rgb(var(--color-foreground));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.quick-add-modal__toggle svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Form Styling */
+.quick-add-form__wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.quick-add-form__header {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid rgba(var(--color-foreground), 0.1);
+}
+
+.quick-add-form__image {
+  flex-shrink: 0;
+  width: 75px;
+  border-radius: var(--media-radius);
+  overflow: hidden;
+  background: rgba(var(--color-foreground), 0.05);
+}
+.quick-add-form__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.quick-add-form__info h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.8rem;
+}
+
+.quick-add-form__product-info variant-selects {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.quick-add-form__product-info .product-form__input {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.quick-add-form__product-info .form__label {
+  font-weight: 600;
+  font-size: 1.3rem;
+}
+
+@media screen and (max-width: 749px) {
+  .quick-add-modal__content {
+    margin: 1.5rem;
+    padding: 2rem;
+    max-width: calc(100% - 3rem);
+  }
+}

@@ -1,0 +1,153 @@
+{%- unless product.has_only_default_variant -%}
+  <variant-selects
+    id="VariantSelects-{{ section.id }}"
+    class="product-variant-picker"
+    data-section="{{ section.id }}"
+    data-product-url="{{ product.url }}"
+  >
+    {%- for option in product.options_with_values -%}
+      {%- liquid
+        assign option_name_downcase = option.name | downcase
+        assign is_size_option = false
+        assign is_color_option = false
+
+        if option_name_downcase contains 'size'
+          assign is_size_option = true
+        endif
+
+        if option_name_downcase == 'color' or option_name_downcase == 'colour'
+          assign is_color_option = true
+        endif
+
+        assign current_picker_type = block.settings.picker_type
+
+        if is_size_option
+          assign current_picker_type = block.settings.size_picker_type
+        elsif is_color_option
+          assign current_picker_type = block.settings.color_picker_type
+        endif
+      -%}
+
+      <div
+        class="product-option product-option--{{ option.name | handle }} {% if is_size_option %}product-option--size{% endif %} {% if is_color_option %}product-option--color{% endif %}"
+        data-option-position="{{ option.position }}"
+      >
+        <div class="product-option__header">
+          <span class="product-option__label">
+            {{ option.name }}
+          </span>
+
+          {%- if block.settings.show_selected_value -%}
+            <span
+              class="product-option__selected-value"
+              data-selected-option-value="{{ option.position }}"
+            >
+              {{ option.selected_value }}
+            </span>
+          {%- endif -%}
+        </div>
+
+        {%- if current_picker_type == 'dropdown' -%}
+          <label class="visually-hidden" for="Option-{{ section.id }}-{{ option.position }}">
+            {{ option.name }}
+          </label>
+
+          <div class="select product-option__select-wrapper">
+            <select
+              id="Option-{{ section.id }}-{{ option.position }}"
+              class="product-option__select select__select"
+              data-option-select
+              data-option-position="{{ option.position }}"
+              form="{{ product_form_id }}"
+            >
+              {%- for value in option.values -%}
+                <option
+                  value="{{ value | escape }}"
+                  {% if option.selected_value == value %}selected="selected"{% endif %}
+                >
+                  {{ value }}
+                </option>
+              {%- endfor -%}
+            </select>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 10 6">
+              <use href="#icon-caret" />
+            </svg>
+          </div>
+
+        {%- else -%}
+          <fieldset class="product-option__values">
+            <legend class="visually-hidden">
+              {{ option.name }}
+            </legend>
+
+            {%- for value in option.values -%}
+              {%- liquid
+                assign input_id = section.id | append: '-option-' | append: option.position | append: '-' | append: forloop.index0
+              -%}
+
+              <div class="product-option__value-wrapper">
+                <input
+                  class="product-option__input"
+                  type="radio"
+                  id="{{ input_id }}"
+                  name="{{ option.name | escape }}-{{ section.id }}"
+                  value="{{ value | escape }}"
+                  data-option-input
+                  data-option-position="{{ option.position }}"
+                  form="{{ product_form_id }}"
+                  {% if option.selected_value == value %}checked{% endif %}
+                >
+
+                <label
+                  class="product-option__button {% if is_size_option %}product-option__button--size product-option__button--{{ block.settings.size_button_shape }}{% endif %} {% if is_color_option %}product-option__button--color{% endif %} {% if is_color_option and current_picker_type contains 'swatch' %}product-option__button--swatch{% endif %}"
+                  for="{{ input_id }}"
+                  data-option-label
+                  data-option-value="{{ value | escape }}"
+                >
+                  {%- if is_color_option and current_picker_type == 'image_swatch' -%}
+                    {%- assign matching_variant = product.variants | where: 'option1', value | first -%}
+                    {%- if matching_variant == blank -%}
+                      {%- assign matching_variant = product.variants | where: 'option2', value | first -%}
+                    {%- endif -%}
+                    {%- if matching_variant == blank -%}
+                      {%- assign matching_variant = product.variants | where: 'option3', value | first -%}
+                    {%- endif -%}
+
+                    {%- if matching_variant.featured_media != blank -%}
+                      {{
+                        matching_variant.featured_media.preview_image
+                        | image_url: width: 100
+                        | image_tag: loading: 'lazy', widths: '50, 75, 100', alt: value, class: 'product-option__swatch'
+                      }}
+                    {%- else -%}
+                      <span class="product-option__swatch" style="--swatch-color: {{ value | handle }};"></span>
+                    {%- endif -%}
+
+                  {%- elsif is_color_option and current_picker_type == 'color_swatch' -%}
+                    <span
+                      class="product-option__swatch"
+                      style="--swatch-color: {{ value | handle }};"
+                      aria-hidden="true"
+                    ></span>
+                    <span class="visually-hidden">{{ value }}</span>
+
+                  {%- else -%}
+                    {{ value }}
+                  {%- endif -%}
+                </label>
+              </div>
+            {%- endfor -%}
+          </fieldset>
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+
+    <script type="application/json" data-product-variants>
+      {{ product.variants | json }}
+    </script>
+
+    <script type="application/json" data-selected-variant>
+      {{ product.selected_or_first_available_variant | json }}
+    </script>
+  </variant-selects>
+{%- endunless -%}

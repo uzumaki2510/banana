@@ -1,0 +1,21 @@
+
+<div class="product-form__quantity">
+  <label class="form__label visually-hidden" for="Quantity-{{ section.id }}">Quantity</label>
+  <quantity-input class="quantity">
+    <button class="quantity__button no-js-hidden" name="minus" type="button">
+      <span class="visually-hidden">Decrease quantity for {{ product.title | escape }}</span>
+      {% render 'icon-minus' %}
+    </button>
+    <input class="quantity__input"
+        type="number"
+        name="quantity"
+        id="Quantity-{{ section.id }}"
+        min="1"
+        value="1"
+        form="{{ product_form_id }}">
+    <button class="quantity__button no-js-hidden" name="plus" type="button">
+      <span class="visually-hidden">Increase quantity for {{ product.title | escape }}</span>
+      {% render 'icon-plus' %}
+    </button>
+  </quantity-input>
+</div>

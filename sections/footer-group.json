@@ -1,0 +1,56 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "name": "t:sections.footer.name",
+  "type": "footer",
+  "sections": {
+    "footer": {
+      "type": "raas-footer",
+      "blocks": {
+        "link_list_KKrFzt": {
+          "type": "menu",
+          "settings": {
+            "heading": "Shop",
+            "menu": "footer"
+          }
+        },
+        "link_list_U6HtdC": {
+          "type": "menu",
+          "settings": {
+            "heading": "Customer Support",
+            "menu": "customer-support"
+          }
+        },
+        "link_list_zMnR6y": {
+          "type": "menu",
+          "settings": {
+            "heading": "Company",
+            "menu": "company"
+          }
+        }
+      },
+      "block_order": [
+        "link_list_KKrFzt",
+        "link_list_U6HtdC",
+        "link_list_zMnR6y"
+      ],
+      "settings": {
+        "newsletter_enable": true,
+        "newsletter_eyebrow": "No noise, just good drops",
+        "newsletter_heading": "Join the Garba circle",
+        "logo_text": "RAAS",
+        "tagline": "Crafted in Gujarat, celebrated everywhere."
+      }
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}

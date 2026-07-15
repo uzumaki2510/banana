@@ -1,0 +1,8 @@
+{
+  "sections": {
+    "main": { "type": "raas-main-product", "settings": {} }
+  },
+  "order": [
+    "main"
+  ]
+}

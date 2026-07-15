@@ -1,0 +1,4 @@
+{
+  "sections": { "main": { "type": "raas-custom-order", "settings": { "eyebrow": "Made for Your Moment", "heading": "Your vision, crafted in Gujarat", "intro": "<p>Tell us what you’re dreaming of. We’ll shape the request around your measurements, colors, occasion and budget.</p>", "occasions": "Navratri,Wedding,Engagement,Festival,Performance,Other", "garments": "Chaniya Choli,Saree,Blouse,Kediyu set,Dupatta,Coordinated outfits,Jewellery", "crafts": "Bandhani,Patola-inspired,Kutchi embroidery,Mirror work,Zari,Minimal work" } } },
+  "order": ["main"]
+}

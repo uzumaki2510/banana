@@ -1,0 +1,26 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "name": "t:sections.header.name",
+  "type": "header",
+  "sections": {
+    "header": {
+      "type": "raas-header",
+      "settings": {
+        "menu": "main-menu",
+        "announcement": "Complimentary shipping above ₹3,999 · Crafted in Gujarat",
+        "logo_text": "RAAS"
+      }
+    }
+  },
+  "order": [
+    "header"
+  ]
+}

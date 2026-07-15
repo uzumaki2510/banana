@@ -1,0 +1,159 @@
+{% comment %}
+  Renders a unified hero media block (used in Hero Banner and Slideshow).
+
+  Accepts:
+  - block: {Object} The block object.
+  - is_slide: {Boolean} Whether this block is a slide inside a slideshow.
+  - is_first: {Boolean} Whether this is the first block (for LCP optimizations).
+{% endcomment %}
+
+{%- liquid
+  assign loading_attr = 'lazy'
+  assign fetch_priority = 'auto'
+  if is_first
+    assign loading_attr = 'eager'
+    assign fetch_priority = 'high'
+  endif
+
+  assign has_desktop_video = false
+  if block.settings.video != blank or block.settings.video_url != blank
+    assign has_desktop_video = true
+  endif
+
+  assign has_mobile_video = false
+  if block.settings.mobile_video != blank or block.settings.video_url != blank
+    assign has_mobile_video = true
+  endif
+  
+  if block.settings.disable_mobile_video
+    assign has_mobile_video = false
+  endif
+
+  assign css_class = 'hero-block color-' | append: block.settings.color_scheme
+  if is_slide
+    assign css_class = css_class | append: ' slideshow__slide'
+  endif
+-%}
+
+<div class="{{ css_class }}" id="HeroBlock-{{ block.id }}" {{ block.shopify_attributes }}>
+  <style>
+    #HeroBlock-{{ block.id }} .hero-block__overlay {
+      background: {{ block.settings.overlay_color }};
+      opacity: {{ block.settings.overlay_opacity | divided_by: 100.0 }};
+    }
+    #HeroBlock-{{ block.id }} .hero-block__content {
+      max-width: {{ block.settings.desktop_max_width }}px;
+      color: {{ block.settings.text_color }};
+    }
+    #HeroBlock-{{ block.id }} .hero-block__media img,
+    #HeroBlock-{{ block.id }} .hero-block__media video,
+    #HeroBlock-{{ block.id }} .hero-block__media iframe {
+      object-fit: {{ block.settings.image_fit }};
+      object-position: {{ block.settings.image_focal_point }};
+    }
+    {% if has_desktop_video or has_mobile_video %}
+      #HeroBlock-{{ block.id }} .hero-block__media video,
+      #HeroBlock-{{ block.id }} .hero-block__media iframe {
+        object-fit: {{ block.settings.video_fit }};
+      }
+    {% endif %}
+  </style>
+
+  <div class="hero-block__media">
+    {%- if has_desktop_video or has_mobile_video -%}
+      <div class="hero-block__video-wrapper {% if has_mobile_video == false %}small-hide{% endif %} {% if has_desktop_video == false %}medium-hide large-up-hide{% endif %}">
+        
+        {%- if block.settings.video != blank -%}
+          {{ block.settings.video | video_tag:
+            image_size: '2000x',
+            autoplay: block.settings.enable_autoplay,
+            loop: block.settings.enable_loop,
+            controls: block.settings.show_controls,
+            muted: block.settings.enable_mute,
+            class: 'hero-block__video hero-block__video--desktop small-hide'
+          }}
+        {%- elsif block.settings.video_url != blank -%}
+          {%- if block.settings.video_url.type == 'youtube' -%}
+            <iframe src="https://www.youtube.com/embed/{{ block.settings.video_url.id }}?enablejsapi=1&autoplay={% if block.settings.enable_autoplay %}1{% else %}0{% endif %}&loop={% if block.settings.enable_loop %}1{% else %}0{% endif %}&mute={% if block.settings.enable_mute %}1{% else %}0{% endif %}&controls={% if block.settings.show_controls %}1{% else %}0{% endif %}&playlist={{ block.settings.video_url.id }}" class="hero-block__video" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+          {%- elsif block.settings.video_url.type == 'vimeo' -%}
+            <iframe src="https://player.vimeo.com/video/{{ block.settings.video_url.id }}?autoplay={% if block.settings.enable_autoplay %}1{% else %}0{% endif %}&loop={% if block.settings.enable_loop %}1{% else %}0{% endif %}&muted={% if block.settings.enable_mute %}1{% else %}0{% endif %}" class="hero-block__video" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+          {%- endif -%}
+        {%- endif -%}
+
+        {%- if block.settings.mobile_video != blank and block.settings.disable_mobile_video == false -%}
+          {{ block.settings.mobile_video | video_tag:
+            image_size: '1000x',
+            autoplay: block.settings.enable_autoplay,
+            loop: block.settings.enable_loop,
+            controls: block.settings.show_controls,
+            muted: block.settings.enable_mute,
+            class: 'hero-block__video hero-block__video--mobile medium-hide large-up-hide'
+          }}
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if block.settings.image != blank or block.settings.poster_image != blank -%}
+      <picture class="hero-block__image-wrapper {% if has_desktop_video %}video-playing--hide-desktop{% endif %} {% if has_mobile_video %}video-playing--hide-mobile{% endif %}">
+        {%- assign fallback_img = block.settings.poster_image | default: block.settings.image -%}
+        
+        {%- if block.settings.mobile_image != blank -%}
+          <source media="(max-width: 749px)" srcset="{{ block.settings.mobile_image | image_url: width: 750 }} 750w, {{ block.settings.mobile_image | image_url: width: 1000 }} 1000w">
+        {%- endif -%}
+        
+        <img
+          srcset="{%- if fallback_img.width >= 1100 -%}{{ fallback_img | image_url: width: 1100 }} 1100w,{%- endif -%}
+            {%- if fallback_img.width >= 1500 -%}{{ fallback_img | image_url: width: 1500 }} 1500w,{%- endif -%}
+            {%- if fallback_img.width >= 2200 -%}{{ fallback_img | image_url: width: 2200 }} 2200w,{%- endif -%}
+            {{ fallback_img | image_url }} {{ fallback_img.width }}w"
+          src="{{ fallback_img | image_url: width: 1500 }}"
+          alt="{{ fallback_img.alt | default: block.settings.heading | escape }}"
+          loading="{{ loading_attr }}"
+          fetchpriority="{{ fetch_priority }}"
+          width="{{ fallback_img.width }}"
+          height="{{ fallback_img.height }}"
+          class="hero-block__image {% if block.settings.image_zoom_animation %}hero-block__image--zoom{% endif %}"
+        >
+      </picture>
+    {%- elsif has_desktop_video == false and has_mobile_video == false -%}
+      <div class="hero-block__placeholder">
+        {{ 'hero-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+      </div>
+    {%- endif -%}
+  </div>
+
+  <div class="hero-block__overlay"></div>
+
+  <div class="hero-block__content-wrapper page-width hero-block__content-wrapper--desktop-{{ block.settings.desktop_content_position }} hero-block__content-wrapper--mobile-{{ block.settings.mobile_content_position }}">
+    <div class="hero-block__content hero-block__content--desktop-{{ block.settings.desktop_text_alignment }} hero-block__content--mobile-{{ block.settings.mobile_text_alignment }} {% if block.settings.text_animation != 'none' %}animate--{{ block.settings.text_animation }}{% endif %}">
+      
+      {%- if block.settings.eyebrow != blank -%}
+        <p class="hero-block__eyebrow">{{ block.settings.eyebrow }}</p>
+      {%- endif -%}
+
+      {%- if block.settings.heading != blank -%}
+        <h2 class="hero-block__heading {{ block.settings.desktop_heading_size }} {{ block.settings.mobile_heading_size }}">{{ block.settings.heading }}</h2>
+      {%- endif -%}
+
+      {%- if block.settings.text != blank -%}
+        <div class="hero-block__text rte {{ block.settings.desktop_text_size }} {{ block.settings.mobile_text_size }}">{{ block.settings.text }}</div>
+      {%- endif -%}
+
+      {%- if block.settings.button_label != blank or block.settings.button_label_2 != blank -%}
+        <div class="hero-block__buttons">
+          {%- if block.settings.button_label != blank -%}
+            <a {% if block.settings.button_link %}href="{{ block.settings.button_link }}"{% else %}role="link" aria-disabled="true"{% endif %} class="button {{ block.settings.button_style }}">
+              {{ block.settings.button_label }}
+            </a>
+          {%- endif -%}
+          {%- if block.settings.button_label_2 != blank -%}
+            <a {% if block.settings.button_link_2 %}href="{{ block.settings.button_link_2 }}"{% else %}role="link" aria-disabled="true"{% endif %} class="button {{ block.settings.button_style_2 }}">
+              {{ block.settings.button_label_2 }}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+      
+    </div>
+  </div>
+</div>

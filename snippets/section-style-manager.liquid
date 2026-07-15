@@ -1,0 +1,135 @@
+{% comment %}
+  Standard Section Style Manager
+  Generates CSS for standard section customization options (padding, margin, visibility, etc).
+  Requires standard schema keys to be present in the section settings.
+
+  Usage:
+  {% render 'section-style-manager', section: section %}
+{% endcomment %}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    /* Desktop Margins & Padding */
+    padding-top: {{ section.settings.desktop_padding_top | default: 0 }}px;
+    padding-bottom: {{ section.settings.desktop_padding_bottom | default: 0 }}px;
+    margin-top: {{ section.settings.desktop_margin_top | default: 0 }}px;
+    margin-bottom: {{ section.settings.desktop_margin_bottom | default: 0 }}px;
+
+    /* Custom Background */
+    {%- if section.settings.custom_bg != blank -%}
+      background-color: {{ section.settings.custom_bg }};
+    {%- endif -%}
+    {%- if section.settings.custom_gradient != blank -%}
+      background: {{ section.settings.custom_gradient }};
+    {%- endif -%}
+    {%- if section.settings.border_color != blank and section.settings.border_color != 'rgba(0,0,0,0)' -%}
+      border-top: 1px solid {{ section.settings.border_color }};
+      border-bottom: 1px solid {{ section.settings.border_color }};
+    {%- endif -%}
+
+    /* Desktop Visibility */
+    {%- if section.settings.desktop_visibility == false -%}
+      display: none !important;
+    {%- endif -%}
+  }
+
+  /* Desktop Advanced Content */
+  #shopify-section-{{ section.id }} .section-content {
+    {%- if section.settings.desktop_content_alignment != blank -%}
+      text-align: {{ section.settings.desktop_content_alignment }};
+    {%- endif -%}
+    {%- if section.settings.desktop_content_position != blank -%}
+      align-items: {{ section.settings.desktop_content_position }};
+      justify-content: {{ section.settings.desktop_content_position }};
+    {%- endif -%}
+  }
+
+  {%- if section.settings.desktop_max_width != blank and section.settings.desktop_max_width > 0 -%}
+  #shopify-section-{{ section.id }} .section-content-wrapper {
+    max-width: {{ section.settings.desktop_max_width }}px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  {%- endif -%}
+
+  /* Animation Settings */
+  {%- if section.settings.enable_animation -%}
+  #shopify-section-{{ section.id }} .animate-element {
+    animation-duration: {{ section.settings.animation_speed | default: 600 }}ms;
+    animation-delay: {{ section.settings.animation_delay | default: 0 }}ms;
+    animation-fill-mode: both;
+    {%- if section.settings.animation_type == 'fade' -%}
+      animation-name: customFadeIn;
+    {%- elsif section.settings.animation_type == 'fade_up' -%}
+      animation-name: customFadeUp;
+    {%- elsif section.settings.animation_type == 'slide_up' -%}
+      animation-name: customSlideUp;
+    {%- elsif section.settings.animation_type == 'slide_left' -%}
+      animation-name: customSlideLeft;
+    {%- elsif section.settings.animation_type == 'slide_right' -%}
+      animation-name: customSlideRight;
+    {%- elsif section.settings.animation_type == 'zoom' -%}
+      animation-name: customZoomIn;
+    {%- endif -%}
+  }
+
+  {% if section.settings.stagger_blocks %}
+    #shopify-section-{{ section.id }} .animate-element:nth-child(2) { animation-delay: {{ section.settings.animation_delay | plus: 100 }}ms; }
+    #shopify-section-{{ section.id }} .animate-element:nth-child(3) { animation-delay: {{ section.settings.animation_delay | plus: 200 }}ms; }
+    #shopify-section-{{ section.id }} .animate-element:nth-child(4) { animation-delay: {{ section.settings.animation_delay | plus: 300 }}ms; }
+    #shopify-section-{{ section.id }} .animate-element:nth-child(5) { animation-delay: {{ section.settings.animation_delay | plus: 400 }}ms; }
+  {% endif %}
+  {%- endif -%}
+
+  /* Responsive / Mobile Rules */
+  @media screen and (max-width: 989px) {
+    #shopify-section-{{ section.id }} {
+      /* Tablet Visibility */
+      {%- if section.settings.tablet_visibility == false -%}
+        display: none !important;
+      {%- else -%}
+        display: block !important;
+      {%- endif -%}
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #shopify-section-{{ section.id }} {
+      padding-top: {{ section.settings.mobile_padding_top | default: 0 }}px;
+      padding-bottom: {{ section.settings.mobile_padding_bottom | default: 0 }}px;
+      margin-top: {{ section.settings.mobile_margin_top | default: 0 }}px;
+      margin-bottom: {{ section.settings.mobile_margin_bottom | default: 0 }}px;
+
+      /* Mobile Visibility */
+      {%- if section.settings.mobile_visibility == false -%}
+        display: none !important;
+      {%- else -%}
+        display: block !important;
+      {%- endif -%}
+    }
+
+    #shopify-section-{{ section.id }} .section-content {
+      {%- if section.settings.mobile_content_alignment != blank -%}
+        text-align: {{ section.settings.mobile_content_alignment }};
+      {%- endif -%}
+    }
+  }
+
+  {%- if section.settings.respect_reduced_motion -%}
+  @media (prefers-reduced-motion: reduce) {
+    #shopify-section-{{ section.id }} .animate-element {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+  {%- endif -%}
+{%- endstyle -%}
+
+{%- if section.settings.custom_css != blank -%}
+  <style>
+    {{ section.settings.custom_css }}
+  </style>
+{%- endif -%}
+
+

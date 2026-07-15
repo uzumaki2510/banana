@@ -1,0 +1,203 @@
+/* Facets Layout */
+.facets-container {
+  display: block;
+}
+
+.facets__wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.facets__wrapper--horizontal {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.facets__heading {
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+/* Disclosure */
+.facets__disclosure {
+  border-bottom: 1px solid rgba(var(--color-foreground), 0.1);
+  padding: 1.5rem 0;
+}
+
+.facets__summary {
+  list-style: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+.facets__summary::-webkit-details-marker { display: none; }
+.facets__summary > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.facets__summary svg {
+  width: 1.2rem;
+  transition: transform 0.2s ease;
+}
+.facets__disclosure[open] .facets__summary svg {
+  transform: rotate(180deg);
+}
+
+.facets__display {
+  margin-top: 1.5rem;
+}
+
+.facets__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.3rem;
+  margin-bottom: 1.5rem;
+  opacity: 0.8;
+}
+
+/* Checkbox Lists */
+.facets__list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+}
+
+.facet-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  font-size: 1.4rem;
+}
+.facet-checkbox input { display: none; }
+
+.facet-checkbox > svg:first-of-type {
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 2px;
+}
+.facet-checkbox .icon-checkmark {
+  position: absolute;
+  visibility: hidden;
+  margin-left: 0.25rem;
+}
+.facet-checkbox input:checked + svg + .icon-checkmark {
+  visibility: visible;
+}
+
+.facet-checkbox--disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Swatches */
+.facets__list--swatch {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+.facets__list--swatch .facet-checkbox {
+  padding: 0;
+}
+.facets__list--swatch .facet-checkbox > svg { display: none; }
+.facets__list--swatch .swatch {
+  border: 2px solid transparent;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.facets__list--swatch input:checked + .swatch {
+  transform: scale(1.1);
+  border-color: rgb(var(--color-foreground));
+}
+
+/* Price Range */
+price-range {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+price-range .field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-grow: 1;
+  border: 1px solid rgba(var(--color-foreground), 0.2);
+  border-radius: 2px;
+}
+
+price-range .field__currency {
+  padding-left: 1rem;
+  opacity: 0.7;
+}
+
+price-range .field__input {
+  width: 100%;
+  padding: 1rem;
+  border: none;
+  background: transparent;
+  font-size: 1.4rem;
+}
+price-range .field__input:focus { outline: none; }
+price-range .field__label { display: none; }
+
+/* Sort By */
+.facet-filters__field {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 2rem;
+  justify-content: flex-end;
+}
+
+.facet-filters__sort {
+  padding: 1rem 3rem 1rem 1rem;
+  border: 1px solid rgba(var(--color-foreground), 0.2);
+  background: transparent;
+  appearance: none;
+  border-radius: 2px;
+}
+
+/* Active Facets (Chips) */
+.active-facets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.active-facets__button {
+  text-decoration: none;
+}
+
+.active-facets__button-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.5rem;
+  border-radius: 2rem;
+  background-color: rgba(var(--color-foreground), 0.05);
+  border: 1px solid rgba(var(--color-foreground), 0.1);
+  font-size: 1.2rem;
+  color: rgb(var(--color-foreground));
+  transition: background-color 0.2s ease;
+}
+
+.active-facets__button-inner:hover {
+  background-color: rgba(var(--color-foreground), 0.1);
+}
+
+.active-facets__button-inner svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.active-facets__button-remove {
+  font-size: 1.2rem;
+  padding: 0.5rem 0;
+}

@@ -1,0 +1,11 @@
+
+.customer { padding: 5rem 2rem; max-width: 60rem; margin: 0 auto; }
+.customer.account, .customer.order, .customer.addresses { max-width: 120rem; }
+.customer h1, .customer h2 { text-align: center; margin-bottom: 3rem; }
+.customer .field { display: flex; flex-direction: column; margin-bottom: 1.5rem; position: relative; }
+.customer .field input { width: 100%; padding: 1.5rem; border: 1px solid rgba(var(--color-foreground), 0.2); }
+.customer .field label { position: absolute; left: 1.5rem; top: 1.5rem; opacity: 0; transition: all 0.2s; }
+.customer button { width: 100%; padding: 1.5rem; background: rgb(var(--color-foreground)); color: rgb(var(--color-background)); border: none; cursor: pointer; margin-top: 1rem; }
+.customer a { display: block; text-align: center; margin-top: 1.5rem; color: inherit; }
+.order-history { width: 100%; border-collapse: collapse; margin-top: 2rem; }
+.order-history th, .order-history td { padding: 1.5rem; text-align: left; border-bottom: 1px solid rgba(var(--color-foreground), 0.1); }

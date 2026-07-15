@@ -1,0 +1,20 @@
+
+<product-gallery class="product__media-gallery">
+  <div class="product__media-list product__media-list--{{ section.settings.desktop_media_layout }}">
+    {%- for media in product.media -%}
+      <div class="product__media-item" data-media-id="{{ media.id }}">
+        <div class="product__media">
+          {%- if media.media_type == 'image' -%}
+            {{ media | image_url: width: 1920 | image_tag: loading: 'lazy', sizes: '(min-width: 1200px) 1000px, (min-width: 750px) calc(100vw - 10rem), 100vw', widths: '246, 493, 600, 713, 823, 990, 1100, 1206, 1346, 1426, 1646, 1946' }}
+          {%- elsif media.media_type == 'video' -%}
+            {{ media | video_tag: controls: true, image_size: '1920x' }}
+          {%- elsif media.media_type == 'external_video' -%}
+            {{ media | external_video_tag }}
+          {%- elsif media.media_type == 'model' -%}
+            {{ media | model_viewer_tag }}
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+</product-gallery>

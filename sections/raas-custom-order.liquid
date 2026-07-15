@@ -1,0 +1,102 @@
+{{ 'raas-storefront.css' | asset_url | stylesheet_tag }}
+{%- assign occasion_options = section.settings.occasions | split: ',' -%}
+{%- assign garment_options = section.settings.garments | split: ',' -%}
+{%- assign craft_options = section.settings.crafts | split: ',' -%}
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+<section class="color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding raas-page"><div class="raas-contact-hero raas-custom-hero"><div class="raas-contact-hero__copy" style="color:var(--raas-ink)"><p class="raas-eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- if section.settings.heading != blank -%}<h1 class="raas-contact-hero__title" style="color:var(--raas-ink)">{{ section.settings.heading | escape }}</h1>{%- endif -%}<div class="rte">{{ section.settings.intro }}</div><a class="raas-button" href="#RaasCustomForm-{{ section.id }}">Start Your Custom Order</a><p style="font-size:.82rem"><b>This starts an inquiry, not a purchase.</b> Submission does not guarantee acceptance, pricing or delivery.</p></div><div class="raas-contact-hero__art" style="background:var(--raas-pink)"><div class="raas-contact-hero__shape" style="background:var(--raas-green)" aria-hidden="true"></div></div></div><div class="raas-wrap raas-custom-layout" id="RaasCustomForm-{{ section.id }}"><aside class="raas-stepper"><p class="raas-eyebrow">Custom order inquiry</p><div class="raas-progress"><span></span></div><ol class="raas-steps" role="list">{%- assign steps = 'Occasion,Garment,Style & Craft,Measurements,Budget,References,Details,Review' | split: ',' -%}{%- for step in steps -%}<li><span class="raas-step" {% if forloop.first %}aria-current="step"{% endif %}><span class="raas-step__num">{{ forloop.index }}</span>{{ step }}</span></li>{%- endfor -%}</ol></aside>{% form 'contact', class: 'raas-custom-form' %}<input type="hidden" name="contact[Inquiry type]" value="Custom order">{%- if form.posted_successfully? -%}<div role="status"><h1>Request received</h1><p>We’ll review feasibility before any quote or delivery commitment.</p></div>{%- else -%}<h1>Your vision, crafted in Gujarat</h1><p class="raas-subtitle">Tell us what you’re dreaming of. We’ll shape the request around your measurements, colors, occasion and budget, then be honest about what’s possible.</p><div class="raas-rule"></div><fieldset class="raas-form-field"><legend>What are we dressing for? *</legend><div>{%- for option in occasion_options -%}<span class="raas-choice"><input id="RaasOccasion-{{ forloop.index }}-{{ section.id }}" type="radio" name="contact[Occasion]" value="{{ option | escape }}" {% if forloop.first %}required{% endif %}><label for="RaasOccasion-{{ forloop.index }}-{{ section.id }}">{{ option | escape }}</label></span>{%- endfor -%}</div></fieldset><div class="raas-form-grid"><div class="raas-form-field"><label for="RaasEventDate-{{ section.id }}">Event date</label><input class="raas-field" id="RaasEventDate-{{ section.id }}" type="date" name="contact[Event date]"></div><div class="raas-form-field"><label for="RaasDeliveryDate-{{ section.id }}">Required delivery date</label><input class="raas-field" id="RaasDeliveryDate-{{ section.id }}" type="date" name="contact[Delivery date]"></div></div><fieldset class="raas-form-field"><legend>Choose the garment *</legend><div>{%- for option in garment_options -%}<span class="raas-choice"><input id="RaasGarment-{{ forloop.index }}-{{ section.id }}" type="radio" name="contact[Garment]" value="{{ option | escape }}" {% if forloop.first %}required{% endif %}><label for="RaasGarment-{{ forloop.index }}-{{ section.id }}">{{ option | escape }}</label></span>{%- endfor -%}</div></fieldset><div class="raas-form-grid"><div class="raas-form-field"><label for="RaasColors-{{ section.id }}">Preferred colors</label><input class="raas-field" id="RaasColors-{{ section.id }}" name="contact[Preferred colors]"></div><div class="raas-form-field"><label for="RaasAvoid-{{ section.id }}">Colors to avoid</label><input class="raas-field" id="RaasAvoid-{{ section.id }}" name="contact[Colors to avoid]"></div></div><fieldset class="raas-form-field"><legend>Craft preference</legend><div>{%- for option in craft_options -%}<span class="raas-choice"><input id="RaasCraft-{{ forloop.index }}-{{ section.id }}" type="radio" name="contact[Craft]" value="{{ option | escape }}"><label for="RaasCraft-{{ forloop.index }}-{{ section.id }}">{{ option | escape }}</label></span>{%- endfor -%}</div></fieldset><div class="raas-form-grid"><div class="raas-form-field"><label for="RaasHeight-{{ section.id }}">Height (cm)</label><input class="raas-field" id="RaasHeight-{{ section.id }}" type="number" name="contact[Height]"></div><div class="raas-form-field"><label for="RaasBust-{{ section.id }}">Bust or chest (cm)</label><input class="raas-field" id="RaasBust-{{ section.id }}" type="number" name="contact[Bust]"></div><div class="raas-form-field"><label for="RaasWaist-{{ section.id }}">Waist (cm)</label><input class="raas-field" id="RaasWaist-{{ section.id }}" type="number" name="contact[Waist]"></div><div class="raas-form-field"><label for="RaasLength-{{ section.id }}">Garment length (cm)</label><input class="raas-field" id="RaasLength-{{ section.id }}" type="number" name="contact[Length]"></div></div><div class="raas-form-field"><label for="RaasBudget-{{ section.id }}">Budget range *</label><select class="raas-field" id="RaasBudget-{{ section.id }}" name="contact[Budget]" required><option value="">Choose</option><option>Under ₹10,000</option><option>₹10,000 to ₹20,000</option><option>₹20,000 to ₹40,000</option><option>₹40,000 and above</option></select></div><div class="raas-form-grid"><div class="raas-form-field"><label for="RaasName-{{ section.id }}">Full name *</label><input class="raas-field" id="RaasName-{{ section.id }}" name="contact[name]" required></div><div class="raas-form-field"><label for="RaasEmail-{{ section.id }}">Email *</label><input class="raas-field" id="RaasEmail-{{ section.id }}" type="email" name="contact[email]" required></div><div class="raas-form-field"><label for="RaasPhone-{{ section.id }}">Phone *</label><input class="raas-field" id="RaasPhone-{{ section.id }}" type="tel" name="contact[Phone]" required></div><div class="raas-form-field"><label for="RaasLanguage-{{ section.id }}">Preferred language</label><select class="raas-field" id="RaasLanguage-{{ section.id }}" name="contact[Language]"><option>English</option><option>Gujarati</option><option>Hindi</option></select></div></div><div class="raas-form-field"><label for="RaasNotes-{{ section.id }}">Reference notes</label><textarea class="raas-field" id="RaasNotes-{{ section.id }}" name="contact[Reference notes]" placeholder="References guide an original design, not a copy."></textarea></div><label style="display:flex;gap:9px"><input type="checkbox" required> I consent to communication about this request.</label><div class="raas-custom-actions"><span>This is an inquiry, not a purchase.</span><button class="raas-button" type="submit">Send request</button></div>{%- endif -%}{% endform %}</div></section>
+{% schema %}
+{
+  "name": "RAAS custom order",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Made for Your Moment"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Your vision, crafted in Gujarat"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "Intro",
+      "default": "<p>Tell us what you’re dreaming of. We’ll shape the request around your measurements, colors, occasion and budget.</p>"
+    },
+    {
+      "type": "text",
+      "id": "occasions",
+      "label": "Occasions",
+      "default": "Navratri,Wedding,Engagement,Festival,Performance,Other"
+    },
+    {
+      "type": "text",
+      "id": "garments",
+      "label": "Garments",
+      "default": "Chaniya Choli,Saree,Blouse,Kediyu set,Dupatta,Coordinated outfits,Jewellery"
+    },
+    {
+      "type": "text",
+      "id": "crafts",
+      "label": "Crafts",
+      "default": "Bandhani,Patola-inspired,Kutchi embroidery,Mirror work,Zari,Minimal work"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Desktop bottom padding",
+      "default": 36
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Desktop top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Desktop bottom padding",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "RAAS custom order"
+    }
+  ]
+}
+{% endschema %}

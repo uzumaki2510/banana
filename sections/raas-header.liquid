@@ -1,0 +1,360 @@
+{{ 'raas-storefront.css' | asset_url | stylesheet_tag }}
+
+<style>
+  /* ── Header layout ───────────────────────────────────── */
+  .raas-header { background: var(--raas-ivory, #FAF6ED); border-bottom: 1px solid var(--raas-line, #DED5C8); position: sticky; top: 0; z-index: 30; }
+  .raas-header__inner { align-items: center; display: grid; gap: 24px; grid-template-columns: auto 1fr auto; margin-inline: auto; max-width: 1440px; min-height: 72px; padding-inline: 16px; }
+  .raas-announcement { background: var(--raas-red, #9B2C2C); color: #fff; font-size: 0.74rem; font-weight: 600; padding: 7px 16px; text-align: center; }
+
+  /* ── Logo ─────────────────────────────────────────────── */
+  .raas-logo { color: var(--raas-red, #9B2C2C); font-family: var(--font-heading-family, Georgia, serif); font-size: 28px; font-weight: 800; line-height: 1; text-decoration: none; white-space: nowrap; }
+  .raas-logo img { display: block; height: auto; max-height: 52px; max-width: 180px; width: auto; }
+
+  /* ── Desktop navigation ──────────────────────────────── */
+  .raas-header__nav { display: flex; gap: 24px; justify-content: center; }
+  .raas-header__nav > a,
+  .raas-header__nav > .raas-mega-wrap > summary { align-items: center; color: var(--raas-ink, #241E24); cursor: pointer; display: flex; font-family: var(--font-body-family, Arial, sans-serif); font-size: 14px; font-weight: 600; line-height: 1; min-height: 44px; text-decoration: none; }
+  .raas-header__nav > a:hover,
+  .raas-header__nav > .raas-mega-wrap > summary:hover { color: var(--raas-red, #9B2C2C); }
+
+  /* ── Mega-menu wrapper (details/summary) ─────────────── */
+  .raas-mega-wrap { position: relative; }
+  .raas-mega-wrap > summary { list-style: none; }
+  .raas-mega-wrap > summary::-webkit-details-marker { display: none; }
+
+  /* ── Mega-menu panel (hidden by default) ─────────────── */
+  .raas-mega-panel {
+    background: var(--raas-paper, #FFFDF8);
+    box-shadow: 0 16px 48px rgba(36, 30, 36, 0.12);
+    display: grid;
+    gap: 28px;
+    grid-template-columns: repeat(4, minmax(140px, 1fr));
+    left: 50%;
+    opacity: 0;
+    padding: 28px 30px;
+    pointer-events: none;
+    position: absolute;
+    top: 100%;
+    transform: translateX(-30%) translateY(-6px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    visibility: hidden;
+    width: min(850px, 90vw);
+    z-index: 40;
+  }
+  .raas-mega-wrap[open] > .raas-mega-panel {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-30%) translateY(0);
+    visibility: visible;
+  }
+  .raas-mega-panel h3 { color: var(--raas-red, #9B2C2C); font-family: var(--font-heading-family, Georgia, serif); font-size: 16px; line-height: 1.25; margin: 0 0 8px; }
+  .raas-mega-panel a { color: var(--raas-muted, #6E6668); display: block; font-size: 14px; line-height: 1.5; min-height: 28px; text-decoration: none; }
+  .raas-mega-panel a:hover { color: var(--raas-red, #9B2C2C); }
+
+  /* ── Header actions (icons) ──────────────────────────── */
+  .raas-header__actions { display: flex; align-items: center; gap: 2px; }
+  .raas-header__icon {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    color: var(--raas-ink, #241E24);
+    cursor: pointer;
+    display: inline-flex;
+    height: 42px;
+    justify-content: center;
+    position: relative;
+    text-decoration: none;
+    width: 42px;
+    flex: 0 0 auto;
+  }
+  .raas-header__icon:hover { background: rgba(244, 234, 215, 0.6); border-radius: 4px; }
+  .raas-header__icon svg {
+    display: block;
+    fill: none;
+    height: 21px;
+    max-height: 21px;
+    max-width: 21px;
+    stroke: currentColor;
+    width: 21px;
+  }
+  /* Some Dawn SVGs use fill instead of stroke */
+  .raas-header__icon svg[fill="none"] { fill: none; }
+  .raas-header__icon svg:not([fill="none"]) { stroke: none; }
+
+  .raas-header__cart-count {
+    background: var(--raas-red, #9B2C2C);
+    border-radius: 999px;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    height: 18px;
+    line-height: 18px;
+    min-width: 18px;
+    padding: 0 4px;
+    position: absolute;
+    right: 0;
+    text-align: center;
+    top: 1px;
+  }
+
+  /* ── Mobile hamburger toggle ─────────────────────────── */
+  .raas-header__mobile-toggle {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    color: var(--raas-ink, #241E24);
+    cursor: pointer;
+    display: none;
+    height: 42px;
+    justify-content: center;
+    padding: 0;
+    width: 42px;
+  }
+  .raas-header__mobile-toggle svg { display: block; height: 20px; width: 20px; }
+
+  /* ── Mobile drawer ───────────────────────────────────── */
+  .raas-mobile-drawer {
+    background: var(--raas-paper, #FFFDF8);
+    box-shadow: 0 16px 48px rgba(36, 30, 36, 0.14);
+    display: none;
+    left: 0;
+    max-height: calc(100vh - 72px);
+    overflow-y: auto;
+    padding: 24px 20px;
+    position: absolute;
+    right: 0;
+    top: 100%;
+    z-index: 40;
+  }
+  .raas-mobile-drawer[data-open="true"] { display: block; }
+  .raas-mobile-drawer h3 { color: var(--raas-red, #9B2C2C); font-family: var(--font-heading-family, Georgia, serif); font-size: 16px; margin: 18px 0 6px; }
+  .raas-mobile-drawer h3:first-child { margin-top: 0; }
+  .raas-mobile-drawer a { color: var(--raas-ink, #241E24); display: block; font-size: 14px; min-height: 40px; line-height: 40px; text-decoration: none; }
+  .raas-mobile-drawer a:hover { color: var(--raas-red, #9B2C2C); }
+
+  /* ── Mobile bottom nav ───────────────────────────────── */
+  .raas-mobile-nav { display: none; }
+
+  /* ── Responsive: Desktop ─────────────────────────────── */
+  @media screen and (min-width: 990px) {
+    .raas-header__nav { display: flex; }
+    .raas-header__mobile-toggle { display: none !important; }
+    .raas-mobile-drawer { display: none !important; }
+  }
+
+  /* ── Responsive: Mobile/Tablet ───────────────────────── */
+  @media screen and (max-width: 989px) {
+    .raas-header__nav { display: none; }
+    .raas-header__mobile-toggle { display: inline-flex; }
+    .raas-header__inner { grid-template-columns: auto 1fr auto; gap: 12px; min-height: 64px; }
+    .raas-header__inner > .raas-logo { justify-self: center; }
+  }
+  @media screen and (max-width: 600px) {
+    .raas-header__inner { min-height: 58px; }
+    .raas-logo { font-size: 22px; }
+    .raas-logo img { max-height: 40px; max-width: 140px; }
+    .raas-header__icon { width: 38px; height: 38px; }
+    .raas-header__icon svg { width: 19px; height: 19px; max-width: 19px; max-height: 19px; }
+    .raas-mobile-nav { background: var(--raas-paper, #FFFDF8); border-top: 1px solid var(--raas-line, #DED5C8); bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); height: 56px; left: 0; position: fixed; right: 0; z-index: 35; }
+    .raas-mobile-nav a { align-items: center; color: var(--raas-ink, #241E24); display: flex; font-size: 0.68rem; justify-content: center; text-decoration: none; }
+  }
+</style>
+
+{%- comment -%} ── Skip link ── {%- endcomment -%}
+<a class="raas-skip" href="#MainContent">Skip to content</a>
+
+{%- comment -%} ── Announcement ── {%- endcomment -%}
+{%- if section.settings.announcement != blank -%}
+  <div class="raas-announcement">{{ section.settings.announcement | escape }}</div>
+{%- endif -%}
+
+{%- comment -%} ── Header ── {%- endcomment -%}
+<header class="raas-header" data-section-id="{{ section.id }}">
+  <div class="raas-header__inner">
+
+    {%- comment -%} ── Mobile hamburger ── {%- endcomment -%}
+    <button
+      class="raas-header__mobile-toggle"
+      type="button"
+      aria-label="Open navigation"
+      aria-expanded="false"
+      aria-controls="RaasMobileDrawer-{{ section.id }}"
+    >
+      {{- 'icon-hamburger.svg' | inline_asset_content -}}
+    </button>
+
+    {%- comment -%} ── Logo ── {%- endcomment -%}
+    <a class="raas-logo" href="{{ routes.root_url }}">
+      {%- if section.settings.logo != blank -%}
+        {{ section.settings.logo | image_url: width: 300 | image_tag: widths: '120, 200, 300', alt: shop.name, loading: 'eager', class: 'raas-logo__img' }}
+      {%- else -%}
+        {{ section.settings.logo_text | default: shop.name | escape }}
+      {%- endif -%}
+    </a>
+
+    {%- comment -%} ── Desktop nav ── {%- endcomment -%}
+    <nav class="raas-header__nav" aria-label="Main navigation">
+      {%- for link in section.settings.menu.links -%}
+        {%- if link.links != blank -%}
+          <details class="raas-mega-wrap" id="MegaMenu-{{ section.id }}-{{ forloop.index }}">
+            <summary aria-expanded="false">{{ link.title | escape }}</summary>
+            <div class="raas-mega-panel">
+              {%- for child in link.links -%}
+                <div>
+                  <h3>{{ child.title | escape }}</h3>
+                  {%- if child.links != blank -%}
+                    {%- for grandchild in child.links -%}
+                      <a href="{{ grandchild.url }}">{{ grandchild.title | escape }}</a>
+                    {%- endfor -%}
+                  {%- else -%}
+                    <a href="{{ child.url }}">Shop {{ child.title | escape }}</a>
+                  {%- endif -%}
+                </div>
+              {%- endfor -%}
+            </div>
+          </details>
+        {%- else -%}
+          <a href="{{ link.url }}">{{ link.title | escape }}</a>
+        {%- endif -%}
+      {%- endfor -%}
+    </nav>
+
+    {%- comment -%} ── Header actions (search, account, cart) ── {%- endcomment -%}
+    <div class="raas-header__actions">
+      {% render 'header-search', input_id: 'RaasSearch' %}
+
+      {%- if shop.customer_accounts_enabled -%}
+        <a class="raas-header__icon" href="{{ routes.account_url }}" aria-label="Account">
+          {{- 'icon-account.svg' | inline_asset_content -}}
+        </a>
+      {%- endif -%}
+
+      <a class="raas-header__icon" href="{{ routes.cart_url }}" id="cart-icon-bubble" aria-label="Cart">
+        {{- 'icon-cart.svg' | inline_asset_content -}}
+        {%- if cart.item_count > 0 -%}
+          <span class="raas-header__cart-count" aria-label="{{ cart.item_count }} items">{{ cart.item_count }}</span>
+        {%- endif -%}
+      </a>
+    </div>
+
+  </div>
+
+  {%- comment -%} ── Mobile drawer (hidden by default) ── {%- endcomment -%}
+  <nav
+    id="RaasMobileDrawer-{{ section.id }}"
+    class="raas-mobile-drawer"
+    data-open="false"
+    aria-label="Mobile navigation"
+  >
+    {%- for link in section.settings.menu.links -%}
+      <div>
+        <h3><a href="{{ link.url }}">{{ link.title | escape }}</a></h3>
+        {%- for child in link.links -%}
+          <a href="{{ child.url }}">{{ child.title | escape }}</a>
+        {%- endfor -%}
+      </div>
+    {%- endfor -%}
+  </nav>
+</header>
+
+{%- comment -%} ── Mobile bottom nav (phones only) ── {%- endcomment -%}
+<nav class="raas-mobile-nav" aria-label="Mobile shortcuts">
+  <a href="{{ routes.root_url }}">Home</a>
+  <a href="{{ routes.search_url }}">Search</a>
+  {%- if shop.customer_accounts_enabled -%}
+    <a href="{{ routes.account_url }}">Account</a>
+  {%- endif -%}
+  <a href="{{ routes.cart_url }}">Bag</a>
+</nav>
+
+<script>
+  /* ── Mega-menu: close when clicking outside or pressing Escape ── */
+  (function() {
+    function closeAllMegas(except) {
+      document.querySelectorAll('.raas-mega-wrap[open]').forEach(function(d) {
+        if (d !== except) d.removeAttribute('open');
+      });
+    }
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.raas-mega-wrap')) closeAllMegas(null);
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeAllMegas(null);
+        /* Close mobile drawer */
+        var drawer = document.querySelector('.raas-mobile-drawer[data-open="true"]');
+        if (drawer) {
+          drawer.dataset.open = 'false';
+          var toggle = document.querySelector('.raas-header__mobile-toggle');
+          if (toggle) { toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); }
+        }
+      }
+    });
+
+    /* Mega-menu: close others when one opens */
+    document.querySelectorAll('.raas-mega-wrap').forEach(function(d) {
+      d.addEventListener('toggle', function() {
+        if (d.open) closeAllMegas(d);
+      });
+    });
+
+    /* ── Mobile drawer toggle ── */
+    document.querySelectorAll('.raas-header__mobile-toggle').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var id = btn.getAttribute('aria-controls');
+        var drawer = document.getElementById(id);
+        if (!drawer) return;
+        var isOpen = drawer.dataset.open === 'true';
+        drawer.dataset.open = isOpen ? 'false' : 'true';
+        btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+      });
+    });
+
+    /* ── Shopify Theme Editor support ── */
+    if (Shopify && Shopify.designMode) {
+      document.addEventListener('shopify:section:load', function() {
+        closeAllMegas(null);
+        document.querySelectorAll('.raas-mobile-drawer').forEach(function(d) { d.dataset.open = 'false'; });
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "RAAS header",
+  "class": "section-header",
+  "settings": [
+    {
+      "type": "text",
+      "id": "announcement",
+      "label": "Announcement",
+      "default": "Complimentary shipping above ₹3,999 · Crafted in Gujarat"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Main menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo"
+    },
+    {
+      "type": "text",
+      "id": "logo_text",
+      "label": "Text logo",
+      "default": "RAAS"
+    }
+  ],
+  "presets": [
+    {
+      "name": "RAAS header"
+    }
+  ]
+}
+{% endschema %}

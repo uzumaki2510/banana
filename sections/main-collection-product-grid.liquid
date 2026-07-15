@@ -1,0 +1,176 @@
+{{ 'component-facets.css' | asset_url | stylesheet_tag }}
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  .collection-grid-container {
+    display: flex;
+    flex-direction: column;
+  }
+  @media screen and (min-width: 750px) {
+    .collection-grid-container.has-sidebar {
+      flex-direction: row;
+      gap: 4rem;
+    }
+    .collection-grid-container.has-sidebar .collection-filters {
+      width: 250px;
+      flex-shrink: 0;
+    }
+    .collection-grid-container.has-sidebar .collection-grid-wrapper {
+      flex-grow: 1;
+    }
+  }
+
+  .grid-gap { gap: {{ section.settings.grid_gap_mobile }}px; }
+  @media screen and (min-width: 750px) { .grid-gap { gap: {{ section.settings.grid_gap_desktop }}px; } }
+{%- endstyle -%}
+
+<div class="section-{{ section.id }}-padding">
+  {%- paginate collection.products by section.settings.products_per_page -%}
+    <div class="page-width collection-grid-container {% if section.settings.enable_filtering and section.settings.filter_layout == 'sidebar' %}has-sidebar{% endif %}">
+      
+      {%- if section.settings.enable_filtering or section.settings.enable_sorting -%}
+        <div class="collection-filters" id="main-collection-filters" data-id="{{ section.id }}">
+          {% render 'facets', results: collection, enable_filtering: section.settings.enable_filtering, enable_sorting: section.settings.enable_sorting, filter_type: section.settings.filter_layout %}
+        </div>
+      {%- endif -%}
+
+      <div class="collection-grid-wrapper" id="ProductGridContainer">
+        
+        <div class="collection-product-count" id="ProductCountDesktop">
+          {%- if section.settings.show_product_count -%}
+            {{ collection.products_count }} products
+          {%- endif -%}
+        </div>
+
+        {%- if collection.products.size == 0 -%}
+          <div class="collection collection--empty page-width" id="product-grid" data-id="{{ section.id }}">
+            <div class="title-wrapper center">
+              <h2 class="title title--primary">No products found</h2>
+              <p>Try clearing your filters or searching for something else.</p>
+              <a href="{{ collection.url }}" class="button button--primary">Clear filters</a>
+            </div>
+          </div>
+        {%- else -%}
+          <div class="collection">
+            <ul id="product-grid" data-id="{{ section.id }}" class="grid product-grid grid-gap grid--{{ section.settings.columns_mobile }}-col-tablet-down grid--{{ section.settings.columns_desktop }}-col-desktop">
+              {%- for product in collection.products -%}
+                <li class="grid__item">
+                  {% render 'card-product', product: product %}
+                </li>
+              {%- endfor -%}
+            </ul>
+
+            {%- if paginate.pages > 1 -%}
+              <div class="collection-pagination center" id="CollectionPagination">
+                {%- if section.settings.pagination_style == 'numbers' -%}
+                  {% render 'pagination', paginate: paginate, anchor: '' %}
+                {%- elsif section.settings.pagination_style == 'load_more' or section.settings.pagination_style == 'infinite_scroll' -%}
+                  {%- if paginate.next -%}
+                    <button class="button button--secondary button--load-more" data-url="{{ paginate.next.url }}" {% if section.settings.pagination_style == 'infinite_scroll' %}data-infinite-scroll{% endif %}>
+                      Load more
+                      <div class="loading-overlay__spinner hidden">
+                        <svg aria-hidden="true" focusable="false" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
+                          <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
+                        </svg>
+                      </div>
+                    </button>
+                  {%- endif -%}
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endpaginate -%}
+</div>
+
+<script>
+  // Simple Infinite Scroll / Load More Logic
+  document.addEventListener('DOMContentLoaded', () => {
+    const initLoadMore = () => {
+      const loadMoreBtn = document.querySelector('.button--load-more');
+      if (!loadMoreBtn) return;
+
+      const loadNextPage = async () => {
+        if(loadMoreBtn.classList.contains('loading')) return;
+        loadMoreBtn.classList.add('loading');
+        loadMoreBtn.querySelector('.spinner').parentElement.classList.remove('hidden');
+        
+        try {
+          const res = await fetch(loadMoreBtn.dataset.url);
+          const html = await res.text();
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(html, 'text/html');
+          
+          const newProducts = doc.querySelectorAll('#product-grid .grid__item');
+          const grid = document.querySelector('#product-grid');
+          newProducts.forEach(prod => grid.appendChild(prod));
+          
+          const newPagination = doc.querySelector('#CollectionPagination');
+          const currentPagination = document.querySelector('#CollectionPagination');
+          if (newPagination) {
+            currentPagination.innerHTML = newPagination.innerHTML;
+            initLoadMore(); // re-bind to the new button
+          } else {
+            currentPagination.remove();
+          }
+        } catch(err) {
+          console.error(err);
+        } finally {
+          if(document.querySelector('.button--load-more')) {
+            document.querySelector('.button--load-more').classList.remove('loading');
+            document.querySelector('.button--load-more .spinner').parentElement.classList.add('hidden');
+          }
+        }
+      };
+
+      loadMoreBtn.addEventListener('click', loadNextPage);
+
+      if (loadMoreBtn.hasAttribute('data-infinite-scroll')) {
+        const observer = new IntersectionObserver((entries) => {
+          if (entries[0].isIntersecting) loadNextPage();
+        }, { rootMargin: '0px 0px 400px 0px' });
+        observer.observe(loadMoreBtn);
+      }
+    };
+    
+    initLoadMore();
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Product grid",
+  "class": "section",
+  "settings": [
+    { "type": "range", "id": "products_per_page", "min": 8, "max": 48, "step": 4, "default": 16, "label": "Products per page" },
+    { "type": "range", "id": "columns_desktop", "min": 2, "max": 5, "step": 1, "default": 4, "label": "Desktop columns" },
+    { "type": "range", "id": "columns_mobile", "min": 1, "max": 2, "step": 1, "default": 2, "label": "Mobile columns" },
+    { "type": "range", "id": "grid_gap_desktop", "min": 0, "max": 40, "step": 4, "default": 20, "label": "Desktop gap" },
+    { "type": "range", "id": "grid_gap_mobile", "min": 0, "max": 20, "step": 2, "default": 10, "label": "Mobile gap" },
+    { "type": "header", "content": "Filtering and Sorting" },
+    { "type": "checkbox", "id": "enable_filtering", "default": true, "label": "Enable filtering" },
+    { "type": "checkbox", "id": "enable_sorting", "default": true, "label": "Enable sorting" },
+    { "type": "select", "id": "filter_layout", "options": [ { "value": "horizontal", "label": "Horizontal" }, { "value": "vertical", "label": "Vertical Sidebar" }, { "value": "drawer", "label": "Drawer" } ], "default": "vertical", "label": "Desktop filter layout" },
+    { "type": "checkbox", "id": "show_product_count", "default": true, "label": "Show product count" },
+    { "type": "header", "content": "Pagination" },
+    { "type": "select", "id": "pagination_style", "options": [ { "value": "numbers", "label": "Numbers" }, { "value": "load_more", "label": "Load more button" }, { "value": "infinite_scroll", "label": "Infinite scroll" } ], "default": "infinite_scroll", "label": "Pagination style" },
+    { "type": "header", "content": "Padding" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "default": 36, "label": "Top padding" },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "default": 36, "label": "Bottom padding" }
+  ]
+}
+{% endschema %}

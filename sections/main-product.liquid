@@ -1,0 +1,279 @@
+
+{{ 'section-main-product.css' | asset_url | stylesheet_tag }}
+{{ 'component-variant-picker.css' | asset_url | stylesheet_tag }}
+
+<script src="{{ 'product-gallery.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'variant-picker.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'product-description.js' | asset_url }}" defer="defer"></script>
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }} gradient">
+  <div class="page-width section-{{ section.id }}-padding">
+    <div class="product product--desktop-grid product--{{ section.settings.desktop_gallery_width }} product--purchase-{{ section.settings.purchase_layout }} {% if product.media.size == 0 %}product--no-media{% endif %}">
+      
+      <div class="product__media-wrapper">
+        {% render 'product-media-gallery', product: product, section: section %}
+      </div>
+      
+      <div class="product__info-wrapper">
+        {% render 'product-information', product: product, section: section %}
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% render 'product-description-drawer', product: product, section: section %}
+
+{% schema %}
+{
+  "name": "Product Information",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "desktop_gallery_width",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ],
+      "default": "medium",
+      "label": "Desktop gallery width"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_product_info",
+      "default": true,
+      "label": "Sticky product information"
+    },
+    {
+      "type": "select",
+      "id": "desktop_media_layout",
+      "options": [
+        { "value": "stacked", "label": "Stacked" },
+        { "value": "2-column", "label": "Two-column grid" },
+        { "value": "thumbnail_left", "label": "Thumbnail left" },
+        { "value": "thumbnail_bottom", "label": "Thumbnail bottom" },
+        { "value": "slider", "label": "Slider" }
+      ],
+      "default": "2-column",
+      "label": "Desktop layout"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0, "max": 100, "step": 4, "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0, "max": 100, "step": 4, "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    },
+    {
+      "type": "select",
+      "id": "purchase_layout",
+      "options": [
+        { "value": "stacked", "label": "Stacked" },
+        { "value": "inline", "label": "Quantity and Add to Cart inline" }
+      ],
+      "default": "stacked",
+      "label": "Purchase row layout"
+    }
+  ],
+  "blocks": [
+    { "type": "@app" },
+    { "type": "title", "name": "Title", "limit": 1 },
+    { 
+      "type": "price", 
+      "name": "Price", 
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_tax_note", "default": true, "label": "Show tax note" }
+      ]
+    },
+    {
+      "type": "short_description",
+      "name": "Short description",
+      "limit": 1,
+      "settings": [
+        { "type": "number", "id": "description_limit", "default": 20, "label": "Word limit" }
+      ]
+    },
+    {
+      "type": "read_more",
+      "name": "Read More Trigger",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "label", "default": "Read more +", "label": "Button label" }
+      ]
+    },
+    {
+      "type": "variant_picker",
+      "name": "Variant picker",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "picker_type",
+          "label": "Default picker style",
+          "options": [
+            {
+              "value": "button",
+              "label": "Buttons"
+            },
+            {
+              "value": "dropdown",
+              "label": "Dropdown"
+            },
+            {
+              "value": "mixed",
+              "label": "Mixed"
+            }
+          ],
+          "default": "mixed"
+        },
+        {
+          "type": "select",
+          "id": "size_picker_type",
+          "label": "Size option style",
+          "options": [
+            {
+              "value": "button",
+              "label": "Buttons"
+            },
+            {
+              "value": "dropdown",
+              "label": "Dropdown"
+            }
+          ],
+          "default": "button"
+        },
+        {
+          "type": "select",
+          "id": "color_picker_type",
+          "label": "Color option style",
+          "options": [
+            {
+              "value": "color_swatch",
+              "label": "Color swatches"
+            },
+            {
+              "value": "image_swatch",
+              "label": "Image swatches"
+            },
+            {
+              "value": "button",
+              "label": "Buttons"
+            },
+            {
+              "value": "dropdown",
+              "label": "Dropdown"
+            }
+          ],
+          "default": "color_swatch"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_selected_value",
+          "label": "Show selected value",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_sold_out_values",
+          "label": "Show sold-out values",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "hide_unavailable",
+          "label": "Hide unavailable values",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "size_button_shape",
+          "label": "Size button shape",
+          "options": [
+            {
+              "value": "square",
+              "label": "Square"
+            },
+            {
+              "value": "rectangle",
+              "label": "Rectangle"
+            },
+            {
+              "value": "rounded",
+              "label": "Rounded"
+            },
+            {
+              "value": "pill",
+              "label": "Pill"
+            }
+          ],
+          "default": "rectangle"
+        },
+        {
+          "type": "range",
+          "id": "size_button_height",
+          "label": "Size button height",
+          "min": 32,
+          "max": 60,
+          "step": 2,
+          "unit": "px",
+          "default": 42
+        },
+        {
+          "type": "range",
+          "id": "size_button_min_width",
+          "label": "Minimum size button width",
+          "min": 36,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "default": 44
+        }
+      ]
+    },
+    { "type": "quantity_selector", "name": "Quantity selector", "limit": 1 },
+    { 
+      "type": "buy_buttons", 
+      "name": "Buy buttons", 
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_dynamic_checkout", "default": true, "label": "Show dynamic checkout buttons" }
+      ]
+    },
+    { "type": "icon_with_text", "name": "Feature bullets" },
+    { "type": "trust_grid", "name": "Trust grid", "limit": 1 },
+    { "type": "inventory_status", "name": "Inventory status", "limit": 1 },
+    { "type": "sku", "name": "SKU", "limit": 1 }
+  ]
+}
+{% endschema %}

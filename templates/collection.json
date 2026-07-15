@@ -1,0 +1,15 @@
+{
+  "sections": {
+    "main": {
+      "type": "raas-main-collection",
+      "settings": {
+        "products_per_page": 16,
+        "enable_filtering": true,
+        "enable_sorting": true
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

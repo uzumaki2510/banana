@@ -1,0 +1,49 @@
+{% comment %}
+  Renders a product card.
+  Wrapper snippet that delegates to card-product.liquid for consistency.
+
+  Accepts:
+  - product: {Object} Product Liquid object
+  - show_secondary_image: {Boolean} (Legacy)
+  - show_second_image: {Boolean}
+  - show_vendor: {Boolean}
+  - show_rating: {Boolean}
+  - lazy_load: {Boolean}
+  - section_id: {String}
+  - quick_add: {Boolean}
+  - media_aspect_ratio: {String} 'square', 'portrait', 'adapt' (Legacy)
+  - image_ratio: {String}
+  - custom_image_ratio: {Number}
+  - mobile_image_ratio: {String}
+  - mobile_custom_image_ratio: {Number}
+  - image_fit: {String}
+  - image_position: {String}
+  - equal_image_height: {Boolean}
+
+  Usage:
+  {% render 'product-card', product: product, section_id: section.id %}
+{% endcomment %}
+
+{% render 'card-product',
+  card_product: product,
+  media_aspect_ratio: media_aspect_ratio,
+  image_ratio: image_ratio,
+  custom_image_ratio: custom_image_ratio,
+  mobile_image_ratio: mobile_image_ratio,
+  mobile_custom_image_ratio: mobile_custom_image_ratio,
+  image_fit: image_fit,
+  image_position: image_position,
+  show_secondary_image: show_secondary_image,
+  show_second_image: show_second_image,
+  equal_image_height: equal_image_height,
+  show_vendor: show_vendor,
+  show_rating: show_rating,
+  lazy_load: lazy_load,
+  quick_add: quick_add,
+  show_quick_add: show_quick_add,
+  show_quick_view: show_quick_view,
+  show_wishlist: show_wishlist,
+  show_swatches: show_swatches,
+  show_size_buttons: show_size_buttons,
+  section_id: section_id
+%}
