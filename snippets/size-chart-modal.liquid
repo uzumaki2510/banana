@@ -1,0 +1,25 @@
+
+{%- if product.metafields.custom.size_chart != blank or block.settings.page != blank -%}
+  <button type="button" data-modal-trigger="Modal-SizeChart-{{ section.id }}" class="link underlined-link">
+    {% if block.settings.show_ruler_icon %}{% render 'icon-ruler' %}{% endif %}
+    {{ block.settings.size_chart_label }}
+  </button>
+  
+  <size-chart-modal id="Modal-SizeChart-{{ section.id }}" class="product-drawer">
+    <div class="product-drawer__inner">
+      <div class="product-drawer__header">
+        <h2 class="h4">{{ block.settings.size_chart_label }}</h2>
+        <button class="drawer__close" type="button" aria-label="Close">
+          {% render 'icon-close' %}
+        </button>
+      </div>
+      <div class="drawer__content rte">
+        {%- if product.metafields.custom.size_chart != blank -%}
+          {{ product.metafields.custom.size_chart.value.content }}
+        {%- else -%}
+          {{ block.settings.page.content }}
+        {%- endif -%}
+      </div>
+    </div>
+  </size-chart-modal>
+{%- endif -%}

@@ -1,0 +1,39 @@
+{% comment %}
+  Renders product badges (Sale, Sold Out, New, Best Seller).
+  Reads from actual Shopify product data - no hardcoded logic.
+
+  Accepts:
+  - product: {Object} Product Liquid object
+  - show_badge: {Boolean} Whether to show badges at all (default true)
+
+  Usage:
+  {% render 'product-badges', product: product %}
+{% endcomment %}
+
+{%- liquid
+  assign show = show_badge | default: true
+  unless show
+    break
+  endunless
+-%}
+
+<div class="product-badges">
+  {%- if product.available == false -%}
+    <span class="badge badge--sold-out" aria-label="{{ 'products.product.sold_out' | t }}">
+      {{ 'products.product.sold_out' | t }}
+    </span>
+  {%- elsif product.compare_at_price > product.price -%}
+    {%- assign discount = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round -%}
+    <span class="badge badge--sale" aria-label="{{ 'products.product.on_sale' | t }}">
+      -{{ discount }}%
+    </span>
+  {%- endif -%}
+
+  {%- if product.tags contains 'New Arrivals' or product.tags contains 'new-arrivals' -%}
+    <span class="badge badge--new">{{ 'products.product.new' | t | default: 'New' }}</span>
+  {%- endif -%}
+
+  {%- if product.tags contains 'Best Sellers' or product.tags contains 'best-sellers' -%}
+    <span class="badge badge--best-seller">{{ 'Best Seller' }}</span>
+  {%- endif -%}
+</div>
